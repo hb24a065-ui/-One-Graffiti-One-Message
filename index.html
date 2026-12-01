@@ -1,0 +1,3394 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ワングラフィティ、ワンメッセージ 公開用ライト版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Archivo+Black&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
+    <script>
+      /* テーマ（デザイン）を描画前に適用してチラつきを防ぐ */
+      try {
+        var __t = localStorage.getItem("wgm_light_theme_v1");
+        if (__t === "classic") document.documentElement.setAttribute("data-theme", "classic");
+        var __l = localStorage.getItem("wgm_light_layout_v1");
+        document.documentElement.setAttribute("data-layout", __l === "illust" ? "illust" : "standard");
+      } catch (e) { document.documentElement.setAttribute("data-layout", "standard"); }
+    </script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9e9e6;
+        --panel: #f6f6f3;
+        --panel-2: #ffffff;
+        --ink: #1c1d20;
+        --ink-soft: #4c4f55;
+        --line: #c9c9c2;
+        --accent: #e8b400;
+        --accent-ink: #1c1d20;
+        --pink: #e83e77;
+        --cyan: #0e93b8;
+        --danger: #c62f3b;
+        --warn-bg: #fdf3d7;
+        --warn-line: #e3c766;
+        --warn-ink: #5c4a08;
+        --shadow: 0 10px 28px rgba(20, 20, 25, 0.16);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141518;
+          --panel: #212227;
+          --panel-2: #282a30;
+          --ink: #f2f2ee;
+          --ink-soft: #b9bcc2;
+          --line: #3a3c42;
+          --accent: #ffd21f;
+          --pink: #ff5c8f;
+          --cyan: #3ec6e8;
+          --warn-bg: #38300f;
+          --warn-line: #8a7420;
+          --warn-ink: #ffe9a3;
+          --shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+        }
+      }
+      /* ---------- 旧デザイン（クラシック：ダーク・ストリート風） ---------- */
+      :root[data-theme="classic"] {
+        color-scheme: dark;
+        --bg: #101013;
+        --panel: #1b1b20;
+        --panel-2: #232329;
+        --ink: #f4f4ef;
+        --ink-soft: #b9bcc2;
+        --line: #3a3a41;
+        --accent: #d8ff3d;
+        --accent-ink: #161607;
+        --pink: #ff3d5e;
+        --cyan: #39d0ff;
+        --danger: #e0483e;
+        --warn-bg: #2b2510;
+        --warn-line: #8a7420;
+        --warn-ink: #ffe9a3;
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+        --radius: 10px;
+      }
+      :root[data-theme="classic"] body {
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Noto Sans SC", "Noto Sans", system-ui, sans-serif;
+      }
+      :root[data-theme="classic"] .title-art h1 {
+        font-family: "Archivo Black", "Zen Kaku Gothic New", sans-serif;
+        letter-spacing: 0.01em;
+        text-shadow: 4px 4px 0 var(--pink);
+      }
+      :root[data-theme="classic"] button { border-width: 1px; border-radius: 8px; }
+      :root[data-theme="classic"] button.primary { box-shadow: none; border-color: var(--accent); }
+      :root[data-theme="classic"] button.selected { background: var(--accent); color: var(--accent-ink); }
+      :root[data-theme="classic"] .menu-card, :root[data-theme="classic"] .work-card,
+      :root[data-theme="classic"] .panel-box, :root[data-theme="classic"] .toolbar { border-width: 1px; }
+      :root[data-theme="classic"] #stage-wrap { border-width: 2px; }
+      :root[data-theme="classic"] .modal { border-width: 2px; border-radius: 12px; }
+      :root[data-theme="classic"] .swatch.selected { outline-color: var(--accent); }
+      :root[data-theme="classic"] input[type="range"] { accent-color: var(--accent); }
+      /* ---------- 読みやすさ：行間と段落 ---------- */
+      .panel-box p, .lead-note, .modal p, .modal li { line-height: 1.85; }
+      .title-note, .caution-banner, .tagline { line-height: 1.8; }
+      .menu-card .mc-desc { line-height: 1.7; }
+      /* ---------- テンプレ ---------- */
+      .tpl-grid { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+      .tpl-btn {
+        display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
+        padding: 0.45rem 0.55rem; min-width: 4.4rem; font-size: 0.78rem;
+      }
+      .tpl-btn .tpl-ico { font-size: 1.35rem; line-height: 1.1; }
+      .tpl-btn.selected { background: var(--ink); color: var(--bg); }
+      .tpl-note { font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; line-height: 1.7; }
+      .phrase-row { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
+      .phrase-row .glabel { font-size: 0.78rem; font-weight: 800; color: var(--ink-soft); }
+      /* ---------- 設定 ---------- */
+      .design-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.4rem; }
+      @media (max-width: 480px) { .design-row { grid-template-columns: 1fr; } }
+      .design-card { text-align: left; padding: 0.8rem; display: flex; flex-direction: column; gap: 0.3rem; }
+      .design-card .dc-name { font-weight: 800; font-size: 1rem; }
+      .design-card .dc-desc { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.6; font-weight: 500; }
+      .design-card.selected { background: var(--ink); color: var(--bg); }
+      .design-card.selected .dc-desc { color: var(--bg); opacity: 0.85; }
+      .design-swatch { display: flex; gap: 0.3rem; }
+      .design-swatch span { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid rgba(127,127,127,0.5); display: inline-block; }
+      .settings-label { font-size: 0.82rem; font-weight: 800; color: var(--ink-soft); margin-top: 0.9rem; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Noto Sans SC", "Noto Sans", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button {
+        font-family: inherit;
+        font-weight: 700;
+        border: 2px solid var(--ink);
+        background: var(--panel-2);
+        color: var(--ink);
+        border-radius: 10px;
+        padding: 0.45rem 0.9rem;
+        cursor: pointer;
+        font-size: 0.95rem;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+        transition: transform 0.08s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+      }
+      button:active { transform: translateY(1px) scale(0.985); }
+      button:disabled { opacity: 0.38; cursor: default; transform: none; }
+      button:focus-visible, select:focus-visible, input:focus-visible {
+        outline: 3px solid var(--cyan); outline-offset: 2px;
+      }
+      button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--ink);
+        box-shadow: 3px 3px 0 var(--ink);
+      }
+      button.primary:active { box-shadow: 1px 1px 0 var(--ink); }
+      button.ghost { border-color: var(--line); box-shadow: none; }
+      button.danger { background: var(--danger); color: #fff; border-color: var(--ink); }
+      button.selected { background: var(--ink); color: var(--bg); }
+      input[type="text"] {
+        font-family: inherit;
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        padding: 0.45rem 0.7rem;
+        background: var(--panel-2);
+        color: var(--ink);
+        font-size: 1rem;
+        width: 100%;
+      }
+      input[type="range"] { width: 100%; accent-color: var(--pink); }
+      input[type="color"] {
+        width: 2.6rem; height: 2.6rem; padding: 2px;
+        border: 2px solid var(--ink); border-radius: 50%;
+        background: var(--panel-2); cursor: pointer;
+      }
+      select.lang-select {
+        font-family: inherit; font-weight: 700; font-size: 0.95rem;
+        border: 2px solid var(--ink); border-radius: 10px;
+        background: var(--panel-2); color: var(--ink);
+        padding: 0.4rem 0.6rem; cursor: pointer; max-width: 100%;
+      }
+      .lang-row { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 0.9rem; color: var(--ink-soft); }
+      h1, h2, h3 { margin: 0; line-height: 1.2; }
+      p { margin: 0; }
+
+      /* ---------- screens & transitions ---------- */
+      .screen { display: none; }
+      .screen.active { display: block; animation: screenIn 0.38s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+      @keyframes screenIn {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 1rem clamp(0.75rem, 3vw, 1.5rem) 2rem; }
+      .screen-head {
+        display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+        margin-bottom: 0.9rem;
+      }
+      .screen-head h2 { font-size: clamp(1.12rem, 5.2vw, 1.45rem); font-weight: 800; overflow-wrap: anywhere; }
+      .screen-head .spacer { flex: 1; }
+
+      /* ---------- title ---------- */
+      #screen-title .wrap { padding-top: clamp(1.5rem, 6vh, 3.5rem); text-align: center; }
+      .title-art { position: relative; display: inline-block; padding: 1.2rem 0.5rem 0.4rem; }
+      .title-art h1 {
+        font-size: clamp(1.9rem, 8.5vw, 4rem);
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        text-shadow: 4px 4px 0 var(--pink);
+        overflow-wrap: anywhere;
+      }
+      .title-art .en {
+        font-family: "Archivo Black", sans-serif;
+        font-size: clamp(0.68rem, 2.6vw, 0.95rem);
+        letter-spacing: 0.32em;
+        color: var(--cyan);
+        margin-bottom: 0.4rem;
+      }
+      .splatter { position: absolute; border-radius: 50%; opacity: 0.85; pointer-events: none; }
+      .tagline { margin-top: 0.9rem; font-size: clamp(0.98rem, 3.6vw, 1.2rem); font-weight: 700; color: var(--ink-soft); line-height: 1.55; }
+      .title-actions { margin-top: 2rem; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+      .title-actions .primary { font-size: 1.25rem; padding: 0.8rem 2.4rem; border-radius: 12px; }
+      .credit { margin-top: 2.4rem; font-size: 0.85rem; color: var(--ink-soft); font-weight: 700; }
+      .title-note {
+        margin: 1.6rem auto 0; max-width: 560px; text-align: left;
+        background: var(--warn-bg); border: 2px solid var(--warn-line); color: var(--warn-ink);
+        border-radius: var(--radius); padding: 0.8rem 1rem; font-size: 0.9rem; line-height: 1.6;
+      }
+
+      /* ---------- menu ---------- */
+      .menu-grid { display: grid; grid-template-columns: 1fr; gap: 0.9rem; margin-top: 0.6rem; }
+      @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+      .menu-card {
+        text-align: left; padding: 1.1rem 1rem; border-radius: var(--radius);
+        background: var(--panel); border: 2px solid var(--line);
+        display: flex; flex-direction: column; gap: 0.45rem; min-height: 8.5rem;
+        box-shadow: var(--shadow);
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      }
+      @media (hover: hover) {
+        .menu-card:hover { transform: translateY(-3px); border-color: var(--ink); }
+      }
+      .menu-card .mc-title { font-size: clamp(1.08rem, 4.6vw, 1.3rem); font-weight: 800; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+      .menu-card .mc-desc { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.55; font-weight: 500; }
+      .badge {
+        display: inline-block; min-width: 1.6rem; text-align: center;
+        background: var(--pink); color: #fff; border-radius: 999px;
+        font-size: 0.8rem; padding: 0.1rem 0.45rem; font-weight: 800;
+      }
+      .menu-sub { margin-top: 1.2rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+
+      /* ---------- draw ---------- */
+      .caution-banner {
+        background: var(--warn-bg); border: 2px solid var(--warn-line); color: var(--warn-ink);
+        border-radius: 10px; padding: 0.5rem 0.8rem; font-size: 0.85rem; font-weight: 700;
+        line-height: 1.5; margin-bottom: 0.7rem;
+      }
+      #stage-wrap {
+        position: relative; overflow: hidden; border-radius: var(--radius);
+        border: 3px solid var(--ink); background: #55534e;
+        height: min(62vh, 560px); touch-action: none;
+      }
+      #stage {
+        position: absolute; left: 0; top: 0; transform-origin: 0 0;
+        width: 1280px; height: 800px;
+      }
+      #stage canvas { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; display: block; }
+      #layer1-canvas, #layer2-canvas { touch-action: none; cursor: crosshair; }
+      #stage.move-mode #layer2-canvas { cursor: grab; }
+      .zoom-bar {
+        position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 5;
+        display: flex; gap: 0.35rem; align-items: center;
+        background: var(--panel); border: 2px solid var(--ink); border-radius: 999px; padding: 0.25rem;
+      }
+      .zoom-bar button { border: none; background: transparent; min-width: 2.4rem; padding: 0.3rem 0.5rem; box-shadow: none; }
+      .zoom-bar .zlabel { font-weight: 800; font-size: 0.85rem; min-width: 3.2rem; text-align: center; }
+      /* ---------- ズーム操作（壁に重ならないドック＋ロック＋表示切替） ---------- */
+      .zoom-dock {
+        display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;
+        background: var(--panel); border: 2px solid var(--line); border-radius: var(--radius);
+        padding: 0.45rem 0.6rem; margin-bottom: 0.6rem;
+      }
+      .zoom-dock .glabel { font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); }
+      .zoom-dock .zlabel { font-weight: 800; font-size: 0.9rem; min-width: 3.4rem; text-align: center; }
+      .zoom-dock .spacer { flex: 1; }
+      .zoom-dock button.locked { background: var(--danger); color: #fff; border-color: var(--ink); }
+      .zoom-show { margin-bottom: 0.6rem; }
+      /* ---------- 描く場所の近くの編集バー（スクロールしても付いてくる） ---------- */
+      .draw-actions {
+        background: var(--panel); border: 2px solid var(--line); border-radius: var(--radius);
+        padding: 0.55rem 0.6rem; box-shadow: var(--shadow);
+        position: sticky; bottom: 0.5rem; z-index: 6;
+      }
+      /* ---------- スプレー缶を持つ表現 ---------- */
+      .can-hand {
+        position: absolute; left: 0; top: 0; width: 54px; height: 92px;
+        pointer-events: none; z-index: 4; display: none;
+        transform: rotate(16deg); transform-origin: 10px 8px;
+        filter: drop-shadow(3px 5px 4px rgba(0,0,0,0.35));
+      }
+      .can-hand .ch-nozzle {
+        position: absolute; left: 4px; top: 0; width: 12px; height: 8px;
+        background: #2b2b2e; border-radius: 3px 3px 0 0;
+      }
+      .can-hand .ch-cap {
+        position: absolute; left: 0; top: 7px; width: 21px; height: 10px;
+        background: #c9ccd1; border: 2px solid #55585e; border-radius: 4px;
+      }
+      .can-hand .ch-body {
+        position: absolute; left: 0; top: 17px; width: 23px; height: 62px;
+        background: linear-gradient(90deg, #d7dade, #f4f5f6 45%, #b9bdc4);
+        border: 2px solid #55585e; border-radius: 5px 5px 8px 8px; overflow: hidden;
+      }
+      .can-hand .ch-band {
+        position: absolute; left: 0; right: 0; top: 12px; height: 26px;
+        background: var(--can-color, #e83e77);
+      }
+      .can-hand .ch-label {
+        position: absolute; left: 0; right: 0; top: 42px; text-align: center;
+        font-size: 5.5px; font-weight: 900; letter-spacing: 0.08em; color: #33363b;
+      }
+      .can-hand .ch-grip {
+        position: absolute; left: 12px; top: 44px; width: 34px; height: 40px;
+        background: #26262b; border-radius: 16px 20px 18px 22px;
+        transform: rotate(-18deg); z-index: -1;
+      }
+      .can-hand .ch-mist {
+        position: absolute; left: -16px; top: -8px; width: 26px; height: 20px;
+        opacity: 0; border-radius: 50%;
+        background: radial-gradient(circle, var(--can-color, #e83e77) 0 2px, transparent 3px) 0 4px / 9px 9px repeat;
+      }
+      .can-hand.spraying { animation: canShake 0.14s linear infinite; }
+      .can-hand.spraying .ch-mist { opacity: 0.75; }
+      @keyframes canShake {
+        0% { transform: rotate(15deg) translateY(0); }
+        50% { transform: rotate(17.5deg) translateY(1.5px); }
+        100% { transform: rotate(15deg) translateY(0); }
+      }
+      /* ---------- ハンバーガー（ドロワー） ---------- */
+      .drawer-backdrop {
+        position: fixed; inset: 0; background: rgba(10, 10, 12, 0.55);
+        display: none; z-index: 60;
+      }
+      .drawer-backdrop.open { display: block; animation: fadeIn 0.18s ease both; }
+      .drawer-panel {
+        position: absolute; left: 0; top: 0; bottom: 0; width: min(320px, 86vw);
+        background: var(--panel-2); color: var(--ink); border-right: 3px solid var(--ink);
+        padding: 1rem; overflow-y: auto; animation: drawerIn 0.26s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+        display: flex; flex-direction: column; gap: 0.45rem;
+      }
+      @keyframes drawerIn { from { transform: translateX(-40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+      .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.3rem; }
+      .drawer-head strong { font-size: 1.1rem; }
+      .drawer-item { text-align: left; width: 100%; }
+      /* ---------- 設定のON/OFFトグル ---------- */
+      .toggle-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.7rem;
+        padding: 0.5rem 0; border-top: 1px solid var(--line);
+      }
+      .toggle-row > span { font-weight: 700; font-size: 0.92rem; line-height: 1.5; }
+      .toggle-btn { min-width: 4.4rem; flex: none; }
+      .toggle-btn.on { background: var(--ink); color: var(--bg); }
+      .toolbar {
+        margin-top: 0.8rem; background: var(--panel); border: 2px solid var(--line);
+        border-radius: var(--radius); padding: 0.8rem; display: flex; flex-direction: column; gap: 0.85rem;
+      }
+      .tool-row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-start; }
+      .tool-group { display: flex; flex-direction: column; gap: 0.35rem; }
+      .tool-group > .glabel { font-size: 0.78rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.04em; }
+      .chip-row { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+      .chip-row button { padding: 0.35rem 0.7rem; font-size: 0.88rem; }
+      .swatches { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; max-width: 460px; }
+      .swatch {
+        width: 2.3rem; height: 2.3rem; min-height: 2.3rem; border-radius: 50%;
+        border: 3px solid rgba(0,0,0,0.25); padding: 0; box-shadow: inset 0 -4px 6px rgba(0,0,0,0.18);
+      }
+      .swatch.selected { border-color: var(--ink); outline: 3px solid var(--accent); outline-offset: 1px; }
+      .can-box { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+      .can-visual {
+        width: 34px; height: 52px; border-radius: 7px 7px 9px 9px; border: 2px solid var(--ink);
+        position: relative; flex: none; background: var(--panel-2); overflow: hidden;
+      }
+      .can-visual::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 9px;
+        background: var(--ink); opacity: 0.75;
+      }
+      .can-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--pink); }
+      .can-box.shaking .can-visual { animation: shake 0.12s linear infinite; }
+      @keyframes shake {
+        0% { transform: rotate(-7deg) translateY(0); }
+        50% { transform: rotate(7deg) translateY(-3px); }
+        100% { transform: rotate(-7deg) translateY(0); }
+      }
+      .gauge-track { width: 110px; height: 12px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--panel-2); }
+      .gauge-fill { height: 100%; background: var(--cyan); width: 100%; }
+      .gauge-fill.low { background: var(--danger); }
+      .stencil-panel { display: none; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+      .stencil-panel.open { display: flex; animation: screenIn 0.25s ease both; }
+      .stencil-panel input[type="text"] { max-width: 320px; }
+      .stencil-hint { font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; }
+      .shape-btn { font-size: 1.25rem; padding: 0.3rem 0.65rem; }
+      .draw-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.8rem; align-items: center; }
+      .draw-actions .primary { margin-left: auto; }
+      .near-fuel { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); }
+      .near-fuel .gauge-track { width: 64px; height: 10px; }
+      .density-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+      .density-row > span:first-child { font-weight: 700; font-size: 0.92rem; line-height: 1.5; }
+      .density-row input[type="range"] { flex: 1; min-width: 90px; }
+      .density-val { font-weight: 800; font-size: 0.9rem; min-width: 3.2rem; text-align: right; }
+      /* ---------- レイヤー ---------- */
+      .layer-panel { border: 2px solid var(--line); border-radius: 10px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; min-width: 260px; background: var(--panel-2); }
+      .layer-row-item { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; padding: 0.45rem 0.5rem; border: 2px solid var(--line); border-radius: 8px; }
+      .layer-row-item.active { border-color: var(--ink); background: var(--panel); box-shadow: 2px 2px 0 var(--ink); }
+      .layer-row-item .lname { font-weight: 800; font-size: 0.9rem; min-width: 4.6rem; }
+      .layer-row-item input[type="range"] { flex: 1; min-width: 80px; }
+      .layer-row-item .oval { font-weight: 800; font-size: 0.82rem; min-width: 2.8rem; text-align: right; }
+      .layer-row-item button { padding: 0.25rem 0.55rem; font-size: 0.82rem; }
+      .layer-row-item button.off { opacity: 0.55; }
+      /* ---------- ラメカラー ---------- */
+      .glitter-swatches { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; max-width: 460px; }
+      .glitter-swatch {
+        width: 2.3rem; height: 2.3rem; min-height: 2.3rem; border-radius: 50%;
+        border: 3px solid rgba(0,0,0,0.25); padding: 0; position: relative; overflow: hidden;
+        box-shadow: inset 0 -4px 6px rgba(0,0,0,0.22), 0 0 0 1px rgba(255,255,255,0.4) inset;
+      }
+      .glitter-swatch::after {
+        content: "✦ ✧ ✦"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        font-size: 0.55rem; color: rgba(255,255,255,0.95); text-shadow: 0 0 3px rgba(255,255,255,0.9); letter-spacing: 1px;
+        animation: glitterTwinkle 1.6s ease-in-out infinite alternate;
+      }
+      @keyframes glitterTwinkle { from { opacity: 0.45; } to { opacity: 1; } }
+      .glitter-swatch.selected { border-color: var(--ink); outline: 3px solid var(--accent); outline-offset: 1px; }
+      @media (prefers-reduced-motion: reduce) { .glitter-swatch::after { animation: none; } }
+      @media (max-width: 560px) { .draw-actions .primary { margin-left: 0; } }
+
+      /* ---------- 配置（レイアウト）切替 ---------- */
+      .layout-switch {
+        display: inline-flex; align-items: center; gap: 0.3rem;
+        background: var(--panel); border: 2px solid var(--line); border-radius: 999px; padding: 0.22rem;
+      }
+      .layout-switch .glabel { font-size: 0.78rem; font-weight: 800; color: var(--ink-soft); padding-left: 0.45rem; }
+      .layout-switch button { border: none; box-shadow: none; border-radius: 999px; padding: 0.32rem 0.75rem; font-size: 0.88rem; background: transparent; }
+      .layout-switch button.selected { background: var(--ink); color: var(--bg); }
+      .layout-mock { height: 58px; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); padding: 6px; display: flex; gap: 5px; }
+      .layout-mock i { display: block; border-radius: 3px; background: var(--line); }
+      .layout-mock .mk-canvas { background: var(--cyan); opacity: 0.55; }
+      .layout-mock .mk-accent { background: var(--accent); }
+      .mock-standard { flex-direction: column; }
+      .mock-standard .mk-canvas { flex: 1; }
+      .mock-standard .mk-bar { height: 12px; }
+      .mock-illust .mk-rail { width: 12px; }
+      .mock-illust .mk-canvas { flex: 1; }
+      .mock-illust .mk-side { width: 26%; display: flex; flex-direction: column; gap: 4px; }
+      .mock-illust .mk-side i { flex: 1; }
+      .design-card.selected .layout-mock { border-color: var(--bg); }
+      /* ツールレール（配置2でのみ表示） */
+      .tool-rail { display: none; }
+      .rail-btn {
+        display: flex; flex-direction: column; align-items: center; gap: 0.12rem;
+        padding: 0.5rem 0.15rem; font-size: 0.66rem; line-height: 1.25; width: 100%;
+        overflow-wrap: anywhere; text-align: center;
+      }
+      .rail-btn .rail-ico { font-size: 1.2rem; line-height: 1.1; }
+      .rail-sep { height: 2px; background: var(--line); border-radius: 2px; margin: 0.2rem 0.3rem; }
+      /* ---------- 配置2：イラストツール風ワークスペース ---------- */
+      :root[data-layout="illust"] #screen-draw .wrap { max-width: 1480px; }
+      :root[data-layout="illust"] .draw-workspace {
+        display: grid; grid-template-columns: 78px minmax(0, 1fr) 354px;
+        gap: 0.8rem; align-items: start;
+      }
+      :root[data-layout="illust"] .tool-rail {
+        display: flex; flex-direction: column; gap: 0.4rem;
+        background: var(--panel); border: 2px solid var(--line); border-radius: var(--radius);
+        padding: 0.5rem 0.4rem; position: sticky; top: 0.75rem; box-shadow: var(--shadow);
+      }
+      :root[data-layout="illust"] .draw-main { min-width: 0; }
+      :root[data-layout="illust"] #stage-wrap { height: min(74vh, 660px); }
+      :root[data-layout="illust"] .toolbar {
+        margin-top: 0; position: sticky; top: 0.75rem;
+        max-height: calc(100vh - 1.5rem); overflow-y: auto; overscroll-behavior: contain;
+      }
+      :root[data-layout="illust"] .toolbar .tool-row { flex-direction: column; }
+      :root[data-layout="illust"] .toolbar .tool-group { width: 100%; }
+      :root[data-layout="illust"] .toolbar .tool-group[style] { min-width: 0 !important; max-width: none !important; }
+      :root[data-layout="illust"] .layer-panel { min-width: 0; }
+      :root[data-layout="illust"] .tpl-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+      :root[data-layout="illust"] .tpl-btn { min-width: 0; }
+      :root[data-layout="illust"] .swatches, :root[data-layout="illust"] .glitter-swatches { max-width: none; }
+      :root[data-layout="illust"] .caution-banner { margin-bottom: 0.6rem; }
+      @media (max-width: 1120px) {
+        :root[data-layout="illust"] .draw-workspace { grid-template-columns: 66px minmax(0, 1fr) 302px; }
+      }
+      @media (max-width: 860px) {
+        :root[data-layout="illust"] .draw-workspace { grid-template-columns: 60px minmax(0, 1fr); }
+        :root[data-layout="illust"] .toolbar { grid-column: 1 / -1; position: static; max-height: none; overflow-y: visible; }
+        :root[data-layout="illust"] #stage-wrap { height: min(56vh, 520px); }
+        :root[data-layout="illust"] .tool-rail { top: 0.5rem; padding: 0.4rem 0.25rem; }
+        .rail-btn { font-size: 0.6rem; padding: 0.45rem 0.1rem; }
+      }
+
+      /* ---------- gallery / exchange ---------- */
+      .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.9rem; }
+      .work-card {
+        background: var(--panel); border: 2px solid var(--line); border-radius: var(--radius);
+        overflow: hidden; display: flex; flex-direction: column;
+        animation: screenIn 0.3s ease both;
+      }
+      .work-card img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; display: block; background: #777; }
+      .work-card .wc-body { padding: 0.7rem 0.8rem; display: flex; flex-direction: column; gap: 0.3rem; }
+      .work-card .wc-title { font-weight: 800; font-size: 1.02rem; overflow-wrap: anywhere; }
+      .work-card .wc-msg { font-size: 0.88rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+      .work-card .wc-meta { font-size: 0.76rem; color: var(--ink-soft); }
+      .work-card .wc-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; padding: 0 0.8rem 0.8rem; }
+      .work-card .wc-actions button { font-size: 0.82rem; padding: 0.3rem 0.6rem; }
+      .empty-note {
+        border: 2px dashed var(--line); border-radius: var(--radius);
+        padding: 1.6rem 1rem; text-align: center; color: var(--ink-soft); font-weight: 700; line-height: 1.7;
+      }
+      .panel-box {
+        background: var(--panel); border: 2px solid var(--line); border-radius: var(--radius);
+        padding: 1rem; margin-bottom: 0.9rem;
+      }
+      .panel-box h3 { font-size: 1.08rem; font-weight: 800; margin-bottom: 0.45rem; overflow-wrap: anywhere; }
+      .panel-box p { font-size: 0.9rem; color: var(--ink-soft); line-height: 1.65; }
+      .panel-box .row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.7rem; }
+      .current-thumb { width: 100%; max-width: 420px; border-radius: 10px; border: 2px solid var(--line); display: block; margin-top: 0.6rem; }
+      .lead-note { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.6; margin-bottom: 0.9rem; }
+
+      /* ---------- footer ---------- */
+      footer {
+        border-top: 2px solid var(--line); margin-top: 1rem;
+        padding: 1rem clamp(0.75rem, 3vw, 1.5rem) 1.6rem;
+        display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; justify-content: center;
+        font-size: 0.85rem; color: var(--ink-soft); font-weight: 700; text-align: center;
+      }
+      footer button { font-size: 0.85rem; padding: 0.3rem 0.8rem; }
+
+      /* ---------- modals ---------- */
+      .modal-backdrop {
+        position: fixed; inset: 0; background: rgba(10, 10, 12, 0.62);
+        display: none; align-items: center; justify-content: center; z-index: 50; padding: 1rem;
+      }
+      .modal-backdrop.open { display: flex; animation: fadeIn 0.18s ease both; }
+      .modal-backdrop.open .modal { animation: popIn 0.26s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes popIn {
+        from { opacity: 0; transform: translateY(12px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .modal {
+        background: var(--panel-2); color: var(--ink); border: 3px solid var(--ink);
+        border-radius: 16px; max-width: 560px; width: 100%; max-height: 86vh; overflow-y: auto;
+        padding: 1.2rem; box-shadow: var(--shadow);
+      }
+      .modal h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 0.6rem; overflow-wrap: anywhere; }
+      .modal p, .modal li { font-size: 0.92rem; line-height: 1.7; }
+      .modal ul { margin: 0.4rem 0 0.4rem 1.1rem; padding: 0; }
+      .modal .m-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; justify-content: flex-end; }
+      .modal .field { margin-top: 0.7rem; display: flex; flex-direction: column; gap: 0.3rem; }
+      .modal .field label { font-size: 0.82rem; font-weight: 800; color: var(--ink-soft); }
+      .modal .note-box {
+        margin-top: 0.8rem; color: var(--warn-ink); background: var(--warn-bg);
+        border: 2px solid var(--warn-line); border-radius: 10px;
+        padding: 0.55rem 0.75rem; font-weight: 700; font-size: 0.85rem; line-height: 1.6;
+      }
+      .terms-body h4 { margin: 1rem 0 0.3rem; font-size: 1rem; }
+      .terms-body h4:first-child { margin-top: 0.2rem; }
+      .toast {
+        position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%) translateY(20px);
+        background: var(--ink); color: var(--bg); font-weight: 800; font-size: 0.92rem;
+        padding: 0.6rem 1.1rem; border-radius: 999px; opacity: 0; pointer-events: none;
+        transition: opacity 0.25s, transform 0.25s; z-index: 80; max-width: 92vw; text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce) {
+        .screen.active, .modal-backdrop.open, .modal-backdrop.open .modal,
+        .work-card, .stencil-panel.open { animation: none; }
+        .can-box.shaking .can-visual { animation: none; }
+        button, .menu-card { transition: none; }
+        button:active { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= TITLE ================= -->
+    <section id="screen-title" class="screen active">
+      <div class="wrap">
+        <div class="title-art">
+          <span class="splatter" style="width:26px;height:26px;background:var(--cyan);left:-14px;top:6px;"></span>
+          <span class="splatter" style="width:14px;height:14px;background:var(--accent);right:-8px;top:0;"></span>
+          <span class="splatter" style="width:18px;height:18px;background:var(--pink);right:12%;bottom:-4px;"></span>
+          <span class="splatter" style="width:10px;height:10px;background:var(--cyan);left:6%;bottom:8px;"></span>
+          <p class="en">ONE GRAFFITI, ONE MESSAGE</p>
+          <h1 data-i18n-html="appTitleHtml">ワングラフィティ<br />ワンメッセージ</h1>
+        </div>
+        <p class="tagline" data-i18n-html="tagline">スプレー缶1本で、壁に自由にラクガキ。<br />伝えたい一言を、吹き付けて残そう。</p>
+        <div class="title-actions">
+          <button class="primary" id="btn-to-menu" data-i18n="toMenu">メニューへ進む</button>
+          <button class="ghost" data-open-settings data-i18n="settingsBtn">設定</button>
+          <button class="ghost" data-open-terms data-i18n="termsRead">利用規約を読む</button>
+          <label class="lang-row"><span data-i18n="langLabel">言語</span>
+            <select class="lang-select" data-lang-select aria-label="Language">
+              <option value="ja">日本語</option>
+              <option value="en">English</option>
+              <option value="zh">中文（简体）</option>
+              <option value="ru">Русский</option>
+            </select>
+          </label>
+        </div>
+        <div class="title-note">
+          <strong data-i18n="cautionNoteStrong">遊ぶ前のお願い：</strong><span data-i18n-html="cautionNote">誰かを傷つける表現、宗教や政治の主張、<br />テロを肯定する内容は描かないでください。<br />実在の壁や物への落書きは犯罪です。<br />このゲームの中だけで楽しみましょう。</span>
+        </div>
+        <p class="credit" data-i18n="credit">企画：hb24a065-ui ／ AIと共同制作</p>
+      </div>
+    </section>
+
+    <!-- ================= MENU ================= -->
+    <section id="screen-menu" class="screen">
+      <div class="wrap">
+        <div class="screen-head">
+          <h2 data-i18n="menu">メニュー</h2>
+          <div class="spacer"></div>
+          <label class="lang-row"><span data-i18n="langLabel">言語</span>
+            <select class="lang-select" data-lang-select aria-label="Language">
+              <option value="ja">日本語</option>
+              <option value="en">English</option>
+              <option value="zh">中文（简体）</option>
+              <option value="ru">Русский</option>
+            </select>
+          </label>
+          <button class="ghost" data-nav="title" data-i18n="toTitle">タイトルへ</button>
+        </div>
+        <div class="menu-grid">
+          <button class="menu-card" data-nav="draw">
+            <span class="mc-title" data-i18n="cardDraw">書く</span>
+            <span class="mc-desc" data-i18n-html="cardDrawDesc">壁を選んでスプレーで自由にラクガキ。<br />拡大して細かいところまで描けます。<br />テンプレをなぞる描き方もできます。</span>
+          </button>
+          <button class="menu-card" data-nav="exchange">
+            <span class="mc-title" data-i18n="cardExchange">交換・公開</span>
+            <span class="mc-desc" data-i18n-html="cardExchangeDesc">作品をファイルや画像で書き出して、<br />友達に渡せます。<br />もらった作品の取り込みもできます。</span>
+          </button>
+          <button class="menu-card" data-nav="gallery">
+            <span class="mc-title"><span data-i18n="cardGallery">ギャラリー</span> <span class="badge" id="menu-count">0</span></span>
+            <span class="mc-desc" data-i18n-html="cardGalleryDesc">保存した作品の一覧です。<br />見返したり、壁に開いて<br />続きを描いたりできます。</span>
+          </button>
+        </div>
+        <div class="menu-sub">
+          <button class="ghost" data-open-settings data-i18n="settingsBtn">設定</button>
+          <button class="ghost" data-open-terms data-i18n="termsBtn">利用規約</button>
+          <button class="ghost" id="btn-menu-caution" data-i18n="cautionBtn">遊ぶ前のお願い</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DRAW ================= -->
+    <section id="screen-draw" class="screen">
+      <div class="wrap">
+        <div class="screen-head">
+          <button class="ghost" id="btn-drawer" data-i18n-aria="drawerAria" aria-label="操作メニューを開く">☰</button>
+          <button class="ghost" data-nav="menu"><span data-i18n="backMenu">← メニュー</span></button>
+          <h2 data-i18n="draw">書く</h2>
+          <div class="layout-switch" role="group" aria-label="Layout">
+            <span class="glabel" data-i18n="layoutLabel">配置</span>
+            <button data-layout-btn="standard" class="selected" data-i18n="layout1Short">配置1</button>
+            <button data-layout-btn="illust" data-i18n="layout2Short">配置2</button>
+          </div>
+          <div class="spacer"></div>
+          <button class="ghost" id="btn-draw-png" data-i18n="pngSave">PNGで保存</button>
+          <button class="primary" id="btn-open-save" data-i18n="saveWork">作品を保存</button>
+        </div>
+
+        <div class="caution-banner" data-i18n-html="cautionBanner">誰かを傷つける表現・宗教や政治の主張・<br />テロを肯定する内容は描かないでください。<br />実在の壁への落書きは犯罪です。ゲームの中だけで楽しもう。</div>
+
+        <div class="draw-workspace">
+        <div class="tool-rail" id="tool-rail" aria-label="Tools">
+          <button class="rail-btn selected" data-rail-mode="spray"><span class="rail-ico">✺</span><span data-i18n="mSpray">スプレー</span></button>
+          <button class="rail-btn" data-rail-mode="text"><span class="rail-ico">Aa</span><span data-i18n="mText">文字ステンシル</span></button>
+          <button class="rail-btn" data-rail-mode="shape"><span class="rail-ico">★</span><span data-i18n="mShape">形ステンシル</span></button>
+          <button class="rail-btn" data-rail-mode="move"><span class="rail-ico">✥</span><span data-i18n="mMove">移動</span></button>
+          <div class="rail-sep"></div>
+          <button class="rail-btn" id="rail-undo"><span class="rail-ico">↩</span><span data-i18n="undoShort">戻す</span></button>
+          <button class="rail-btn" id="rail-redo"><span class="rail-ico">↪</span><span data-i18n="redoShort">進む</span></button>
+          <button class="rail-btn" id="rail-shake"><span class="rail-ico">≋</span><span data-i18n="shake">缶を振る</span></button>
+        </div>
+        <div class="draw-main">
+        <div class="zoom-dock" id="zoom-dock">
+          <span class="glabel" data-i18n="zoomCtl">拡大・縮小</span>
+          <button id="zoom-out" data-i18n-aria="zoomOutAria" aria-label="縮小">−</button>
+          <span class="zlabel" id="zoom-label">100%</span>
+          <button id="zoom-in" data-i18n-aria="zoomInAria" aria-label="拡大">＋</button>
+          <button id="zoom-fit" data-i18n="zoomFit">全体</button>
+          <span class="spacer"></span>
+          <button id="zoom-lock" data-zoom-lock aria-pressed="false" data-i18n="zoomLockDo">ロックする</button>
+          <button class="ghost" id="zoom-hide" data-i18n="zoomHide">隠す</button>
+        </div>
+        <button class="ghost zoom-show" id="zoom-show" style="display:none" data-i18n="zoomShow">ズーム操作を表示</button>
+
+        <div id="stage-wrap">
+          <div id="stage">
+            <canvas id="wall-canvas" width="1280" height="800"></canvas>
+            <canvas id="guide-canvas" width="1280" height="800"></canvas>
+            <canvas id="layer1-canvas" width="1280" height="800"></canvas>
+            <canvas id="layer2-canvas" width="1280" height="800"></canvas>
+          </div>
+          <div class="can-hand" id="can-hand" aria-hidden="true">
+            <div class="ch-mist"></div>
+            <div class="ch-nozzle"></div>
+            <div class="ch-cap"></div>
+            <div class="ch-body"><div class="ch-band"></div><div class="ch-label">SPRAY</div></div>
+            <div class="ch-grip"></div>
+          </div>
+        </div>
+
+        <div class="draw-actions">
+          <button id="btn-undo" data-i18n="undo">← 戻す</button>
+          <button id="btn-redo" data-i18n="redo">進む →</button>
+          <button class="danger" id="btn-clear" data-i18n="clear">全消し</button>
+          <button id="btn-shake-near" data-i18n="shake">缶を振る</button>
+          <span class="near-fuel"><span class="gauge-track"><span class="gauge-fill" id="gauge-fill-near" style="display:block;width:100%;"></span></span><span data-i18n="fuelLeft">残量</span> <span id="gauge-num-near">100</span>%</span>
+          <button class="primary" id="btn-open-exchange" data-i18n="toExchange">交換・公開へ</button>
+        </div>
+        </div><!-- /draw-main -->
+
+        <div class="toolbar">
+          <div class="tool-row">
+            <div class="tool-group">
+              <span class="glabel" data-i18n="mode">モード</span>
+              <div class="chip-row" id="mode-row">
+                <button data-mode="spray" class="selected" data-i18n="mSpray">スプレー</button>
+                <button data-mode="text" data-i18n="mText">文字ステンシル</button>
+                <button data-mode="shape" data-i18n="mShape">形ステンシル</button>
+                <button data-mode="move" data-i18n="mMove">移動</button>
+              </div>
+            </div>
+            <div class="tool-group">
+              <span class="glabel" data-i18n="wall">壁</span>
+              <div class="chip-row" id="wall-row">
+                <button data-wall="concrete" class="selected" data-i18n="wall_concrete">コンクリート</button>
+                <button data-wall="brick" data-i18n="wall_brick">レンガ</button>
+                <button data-wall="shutter" data-i18n="wall_shutter">シャッター</button>
+                <button data-wall="white" data-i18n="wall_white">ホワイト</button>
+                <button data-wall="blackboard" data-i18n="wall_blackboard">黒板</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stencil-panel" id="panel-text">
+            <div class="phrase-row" id="phrase-row" style="flex-basis:100%;">
+              <span class="glabel" data-i18n="phraseLabel">一言のお手本：</span>
+            </div>
+            <input type="text" id="stencil-text" maxlength="24" data-i18n-ph="stencilTextPh" placeholder="吹き付けたい一言（例：ありがとう）" />
+            <div class="tool-group" style="min-width:150px;flex:1;max-width:230px;">
+              <span class="glabel" data-i18n="textSize">文字の大きさ</span>
+              <input type="range" id="stencil-size" min="40" max="200" value="110" />
+            </div>
+            <span class="stencil-hint" data-i18n="stencilHint">壁をタップ／クリックした場所に吹き付けます</span>
+          </div>
+
+          <div class="stencil-panel" id="panel-shape">
+            <div class="chip-row" id="shape-row">
+              <button class="shape-btn selected" data-shape="star" aria-label="Star">★</button>
+              <button class="shape-btn" data-shape="heart" aria-label="Heart">♥</button>
+              <button class="shape-btn" data-shape="bolt" aria-label="Bolt">⚡</button>
+              <button class="shape-btn" data-shape="crown" aria-label="Crown">♛</button>
+              <button class="shape-btn" data-shape="smile" aria-label="Smile">☺</button>
+              <button class="shape-btn" data-shape="note" aria-label="Note">♪</button>
+            </div>
+            <div class="tool-group" style="min-width:150px;flex:1;max-width:230px;">
+              <span class="glabel" data-i18n="shapeSize">形の大きさ</span>
+              <input type="range" id="shape-size" min="50" max="320" value="170" />
+            </div>
+            <span class="stencil-hint" data-i18n="stencilHint">壁をタップ／クリックした場所に吹き付けます</span>
+          </div>
+
+          <div class="tool-row">
+            <div class="tool-group" style="flex:1;min-width:240px;">
+              <span class="glabel" data-i18n="tplLabel">テンプレ（お手本）</span>
+              <div class="tpl-grid" id="tpl-grid">
+                <button class="tpl-btn" data-tpl="star"><span class="tpl-ico">☆</span><span data-i18n="tpl_star">星</span></button>
+                <button class="tpl-btn" data-tpl="heart"><span class="tpl-ico">♡</span><span data-i18n="tpl_heart">ハート</span></button>
+                <button class="tpl-btn" data-tpl="cat"><span class="tpl-ico">猫</span><span data-i18n="tpl_cat">ねこ</span></button>
+                <button class="tpl-btn" data-tpl="house"><span class="tpl-ico">⌂</span><span data-i18n="tpl_house">おうち</span></button>
+                <button class="tpl-btn" data-tpl="rocket"><span class="tpl-ico">▲</span><span data-i18n="tpl_rocket">ロケット</span></button>
+                <button class="tpl-btn" data-tpl="fish"><span class="tpl-ico">魚</span><span data-i18n="tpl_fish">さかな</span></button>
+                <button class="tpl-btn" data-tpl="crown"><span class="tpl-ico">♛</span><span data-i18n="tpl_crown">王冠</span></button>
+                <button class="tpl-btn" data-tpl="smile"><span class="tpl-ico">☺</span><span data-i18n="tpl_smile">スマイル</span></button>
+                <button class="tpl-btn" data-tpl="thanks"><span class="tpl-ico">Aa</span><span data-i18n="tpl_thanks">ありがとう</span></button>
+                <button class="tpl-btn" data-tpl="hello"><span class="tpl-ico">Aa</span><span data-i18n="tpl_hello">あいさつ</span></button>
+              </div>
+              <p class="tpl-note" data-i18n-html="tplNote">壁に薄い下書きが出ます。<br />線をなぞったり、中を色塗りみたいに吹き付けてみよう。<br />下書きは保存やPNGには入りません。</p>
+            </div>
+            <div class="tool-group">
+              <span class="glabel" data-i18n="tplGuide">下書き</span>
+              <div class="chip-row">
+                <button id="btn-tpl-toggle" class="selected" data-i18n="tplShow">表示中</button>
+                <button id="btn-tpl-clear" data-i18n="tplClear">下書きを消す</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-row">
+            <div class="tool-group">
+              <span class="glabel" data-i18n="color">色</span>
+              <div class="swatches" id="swatches"></div>
+            </div>
+            <div class="tool-group">
+              <span class="glabel" data-i18n="customColor">自由色</span>
+              <input type="color" id="custom-color" value="#ff3d7f" />
+            </div>
+            <div class="tool-group" style="flex:1;min-width:220px;">
+              <span class="glabel" data-i18n="glitterLabel">ラメカラー（きらきら）</span>
+              <div class="glitter-swatches" id="glitter-swatches"></div>
+              <span class="stencil-hint" data-i18n="glitterNote">選ぶとキラキラ光るラメ入りで吹き付けます</span>
+            </div>
+          </div>
+
+          <div class="tool-row">
+            <div class="layer-panel" id="layer-panel">
+              <span class="glabel" data-i18n="layerLabel">レイヤー</span>
+              <div class="layer-row-item active" data-layer-item="1">
+                <button data-layer-select="1" class="selected" data-i18n="layer1">レイヤー1</button>
+                <span class="glabel" data-i18n="opacityLabel">透明度</span>
+                <input type="range" data-layer-opacity="1" min="10" max="100" step="5" value="100" aria-label="Layer 1 opacity" />
+                <span class="oval" data-layer-oval="1">100%</span>
+                <button data-layer-vis="1" aria-pressed="true" data-i18n="layerShown">表示中</button>
+                <button data-layer-clear="1" data-i18n="layerClear">消す</button>
+              </div>
+              <div class="layer-row-item" data-layer-item="2">
+                <button data-layer-select="2" data-i18n="layer2">レイヤー2</button>
+                <span class="glabel" data-i18n="opacityLabel">透明度</span>
+                <input type="range" data-layer-opacity="2" min="10" max="100" step="5" value="100" aria-label="Layer 2 opacity" />
+                <span class="oval" data-layer-oval="2">100%</span>
+                <button data-layer-vis="2" aria-pressed="true" data-i18n="layerShown">表示中</button>
+                <button data-layer-clear="2" data-i18n="layerClear">消す</button>
+              </div>
+              <span class="stencil-hint" data-i18n-html="layerNote">描くレイヤーを選んでください。<br />レイヤー2がレイヤー1の上に重なります。<br />透明度と表示／非表示はレイヤーごとに変えられます。</span>
+            </div>
+          </div>
+
+          <div class="tool-row">
+            <div class="tool-group">
+              <span class="glabel" data-i18n="cap">キャップ（吹き方）</span>
+              <div class="chip-row" id="cap-row">
+                <button data-cap="skinny" data-i18n="capSkinny">細キャップ</button>
+                <button data-cap="standard" class="selected" data-i18n="capStandard">標準キャップ</button>
+                <button data-cap="fat" data-i18n="capFat">太キャップ</button>
+                <button data-cap="wide" data-i18n="capWide">ワイド</button>
+              </div>
+            </div>
+            <div class="tool-group" style="min-width:160px;flex:1;max-width:260px;">
+              <span class="glabel" data-i18n="size">太さ</span>
+              <input type="range" id="size-slider" min="4" max="60" value="22" />
+            </div>
+            <div class="tool-group" style="min-width:170px;flex:1;max-width:280px;">
+              <span class="glabel"><span data-i18n="densityLabel">色の付きやすさ</span> <span class="density-val">100%</span></span>
+              <input type="range" class="density-slider" min="50" max="150" step="10" value="100" aria-label="Color coverage" />
+            </div>
+            <div class="tool-group">
+              <span class="glabel" data-i18n="can">スプレー缶</span>
+              <div class="can-box" id="can-box">
+                <div class="can-visual"><div class="can-fill" id="can-fill" style="height:100%;"></div></div>
+                <div>
+                  <div class="gauge-track"><div class="gauge-fill" id="gauge-fill"></div></div>
+                  <div style="font-size:0.78rem;font-weight:800;color:var(--ink-soft);margin-top:0.25rem;"><span data-i18n="fuelLeft">残量</span> <span id="gauge-num">100</span>%</div>
+                </div>
+                <button id="btn-shake" data-i18n="shake">缶を振る</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div><!-- /draw-workspace -->
+      </div>
+    </section>
+
+    <!-- ================= EXCHANGE ================= -->
+    <section id="screen-exchange" class="screen">
+      <div class="wrap">
+        <div class="screen-head">
+          <button class="ghost" data-nav="menu"><span data-i18n="backMenu">← メニュー</span></button>
+          <h2 data-i18n="exchange">交換・公開</h2>
+        </div>
+
+        <div class="panel-box">
+          <h3 data-i18n="exNowTitle">今描いている作品を渡す</h3>
+          <p data-i18n-html="exNowDesc">交換ファイル（.graffiti.json）を送ると、<br />相手もこのゲームで開いて見たり、<br />続きを描いたりできます。<br />PNG画像は見る専用の渡し方です。<br />共有の前に、内容の確認画面が出ます。</p>
+          <img class="current-thumb" id="exchange-thumb" data-i18n-aria="exThumbAlt" alt="今描いている作品のプレビュー" />
+          <div class="row">
+            <button class="primary" id="btn-share-file" data-i18n="shareFile">交換ファイルを共有・書き出し</button>
+            <button id="btn-share-png" data-i18n="sharePng">PNG画像を共有・書き出し</button>
+            <button class="ghost" data-nav="draw" data-i18n="openInDraw">書く画面で開く</button>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3 data-i18n="exImportTitle">もらった作品を取り込む</h3>
+          <p data-i18n-html="exImportDesc">友達からもらった交換ファイル<br />（.graffiti.json）やPNG画像を選ぶと、<br />ギャラリーに追加されます。<br />知らない人からもらったファイルは<br />開かないでください。</p>
+          <div class="row">
+            <button class="primary" id="btn-import" data-i18n="importBtn">ファイルを選んで取り込む</button>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3 data-i18n="exRuleTitle">公開するときの約束</h3>
+          <p data-i18n-html="exRuleDesc">SNSや動画への投稿・配信はOKです。<br />その際も、誰かを傷つける表現、<br />宗教や政治の主張、テロを肯定する内容の<br />作品は公開しないでください。<br />詳しくは利用規約をご覧ください。</p>
+          <div class="row">
+            <button class="ghost" data-open-terms data-i18n="termsRead">利用規約を読む</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GALLERY ================= -->
+    <section id="screen-gallery" class="screen">
+      <div class="wrap">
+        <div class="screen-head">
+          <button class="ghost" data-nav="menu"><span data-i18n="backMenu">← メニュー</span></button>
+          <h2 data-i18n="gallery">ギャラリー（マイグラフィティ）</h2>
+          <div class="spacer"></div>
+          <button class="ghost" data-nav="draw" data-i18n="newDraw">新しく書く</button>
+        </div>
+        <p class="lead-note" data-i18n-html="galleryNote">保存した作品はこのブラウザの中に残ります。<br />大事な作品は交換ファイルやPNGでも<br />書き出して、手元に残してください。</p>
+        <div id="gallery-list"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span data-i18n="footerApp">ワングラフィティ、ワンメッセージ 公開用ライト版</span>
+      <span data-i18n="credit">企画：hb24a065-ui ／ AIと共同制作</span>
+      <button class="ghost" data-open-settings data-i18n="settingsBtn">設定</button>
+      <button class="ghost" data-open-terms data-i18n="termsBtn">利用規約</button>
+    </footer>
+
+    <!-- ================= DRAWER (hamburger) ================= -->
+    <div class="drawer-backdrop" id="drawer">
+      <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <div class="drawer-head">
+          <strong id="drawer-title" data-i18n="drawerTitle">操作メニュー</strong>
+          <button class="ghost" id="btn-drawer-close" aria-label="Close">×</button>
+        </div>
+        <button class="drawer-item" data-nav="draw" data-i18n="draw">書く</button>
+        <button class="drawer-item" data-nav="exchange" data-i18n="exchange">交換・公開</button>
+        <button class="drawer-item" data-nav="gallery" data-i18n="gallery">ギャラリー（マイグラフィティ）</button>
+        <button class="drawer-item" data-nav="menu" data-i18n="menu">メニュー</button>
+        <button class="drawer-item" id="drawer-shake" data-i18n="shake">缶を振る</button>
+        <button class="drawer-item" id="drawer-save" data-i18n="saveWork">作品を保存</button>
+        <button class="drawer-item" data-open-settings data-i18n="settingsBtn">設定</button>
+        <button class="drawer-item" data-open-terms data-i18n="termsBtn">利用規約</button>
+        <p class="settings-label" data-i18n="fxLabel">表現（エフェクト）</p>
+        <div class="toggle-row">
+          <span data-i18n="dripLabel">タレ（垂れ）表現</span>
+          <button class="toggle-btn on" data-fx-toggle="drip">ON</button>
+        </div>
+        <div class="toggle-row">
+          <span data-i18n="canHoldLabel">スプレー缶を持つ表現</span>
+          <button class="toggle-btn on" data-fx-toggle="can">ON</button>
+        </div>
+        <div class="toggle-row">
+          <span data-i18n="autoRefillLabel">自動補充（空になったら自動で補充）</span>
+          <button class="toggle-btn" data-auto-toggle>OFF</button>
+        </div>
+        <div class="toggle-row">
+          <span data-i18n="zoomCtl">拡大・縮小</span>
+          <button class="toggle-btn" data-zoom-lock aria-pressed="false" data-i18n="zoomLockDo">ロックする</button>
+        </div>
+        <p class="settings-label" data-i18n="layoutLabel">配置</p>
+        <div class="layout-switch" style="align-self:flex-start;">
+          <button data-layout-btn="standard" class="selected" data-i18n="layout1Short">配置1</button>
+          <button data-layout-btn="illust" data-i18n="layout2Short">配置2</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    <div class="modal-backdrop" id="modal-caution">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="caution-title">
+        <h3 id="caution-title" data-i18n="cautionTitle">遊ぶ前のお願い</h3>
+        <p data-i18n-html="cautionIntro">このゲームは、ゲームの中の壁にだけ<br />ラクガキを楽しむものです。<br />みんなが気持ちよく遊べるよう、<br />次のことを守ってください。</p>
+        <ul>
+          <li data-i18n="cautionLi1">誰かを傷つける表現や、嫌がらせの内容は描かない</li>
+          <li data-i18n="cautionLi2">宗教や政治の主張を描かない</li>
+          <li data-i18n="cautionLi3">テロや犯罪を肯定・応援する内容は描かない</li>
+          <li data-i18n="cautionLi4">実在の壁・建物・物への落書きは犯罪です。絶対にしない</li>
+          <li data-i18n="cautionLi5">個人情報（名前・住所・電話番号など）は描かない</li>
+        </ul>
+        <p data-i18n-html="cautionOutro">作品を公開・交換するときも同じです。<br />守れない作品は公開しないでください。</p>
+        <div class="m-actions">
+          <button class="primary" id="btn-caution-ok" data-i18n="cautionOk">守って遊びます</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-terms">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+        <h3 id="terms-title" data-i18n="termsTitle">利用規約（簡易版）</h3>
+        <div class="terms-body">
+          <h4 data-i18n="t1h">1. このゲームについて</h4>
+          <p data-i18n-html="t1b">「ワングラフィティ、ワンメッセージ」は、<br />ゲームの中の壁にスプレーで自由に<br />ラクガキを楽しむ作品です。<br />企画・アイデアの権利は企画者 hb24a065-ui に<br />帰属します。<br />本作品はAIと共同で制作されました。</p>
+          <h4 data-i18n="t2h">2. 配信・動画について</h4>
+          <p data-i18n-html="t2b">このゲームのプレイ動画・配信・<br />スクリーンショットの投稿は自由です。<br />投稿の際は、作品名<br />「ワングラフィティ、ワンメッセージ」と<br />企画者 hb24a065-ui のクレジットを<br />入れてもらえると嬉しいです。</p>
+          <h4 data-i18n="t3h">3. 禁止事項</h4>
+          <ul>
+            <li data-i18n="t3li1">このゲームのコードを取得・解析・改変すること、二次利用・再配布すること</li>
+            <li data-i18n="t3li2">政治的な主張や活動に利用すること</li>
+            <li data-i18n="t3li3">テロ行為や犯罪行為に利用すること、またはそれらを肯定する目的で使うこと</li>
+            <li data-i18n="t3li4">宗教を攻撃したり、宗教的な主張に利用すること</li>
+            <li data-i18n="t3li5">他の人を傷つける表現、差別的な表現、個人情報を描いたり公開したりすること</li>
+            <li data-i18n="t3li6">実在の壁・建物・物へ落書きすること（このゲームは現実の落書きを勧めるものではありません）</li>
+          </ul>
+          <h4 data-i18n="t4h">4. 作品の保存について</h4>
+          <p data-i18n-html="t4b">公開用ライト版で保存した作品は、<br />お使いのブラウザの中に保存されます。<br />ブラウザのデータを消すと作品も消えるため、<br />大事な作品は交換ファイルやPNGで<br />書き出して保管してください。<br />保存した作品の内容についての責任は、<br />描いた本人にあります。</p>
+          <h4 data-i18n="t5h">5. 免責</h4>
+          <p data-i18n-html="t5b">このゲームは予告なく内容を変更・<br />公開を終了する場合があります。<br />利用によって生じたトラブルについて、<br />企画者は責任を負いかねます。</p>
+        </div>
+        <div class="m-actions">
+          <button class="primary" data-close-modal="modal-terms" data-i18n="close">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-save">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="save-title">
+        <h3 id="save-title" data-i18n="saveTitle">作品を保存</h3>
+        <div class="field">
+          <label for="save-name" data-i18n="saveNameLabel">作品タイトル</label>
+          <input type="text" id="save-name" maxlength="40" data-i18n-ph="saveNamePh" placeholder="例：放課後の壁" />
+        </div>
+        <div class="field">
+          <label for="save-message" data-i18n="saveMsgLabel">一言メッセージ</label>
+          <input type="text" id="save-message" maxlength="60" data-i18n-ph="saveMsgPh" placeholder="例：明日もがんばろう" />
+        </div>
+        <p class="note-box" data-i18n-html="saveNote">誰かを傷つける内容・宗教や政治の主張・<br />テロを肯定する内容・個人情報は<br />保存／公開しないでください。</p>
+        <div class="m-actions">
+          <button class="ghost" data-close-modal="modal-save" data-i18n="cancel">やめる</button>
+          <button class="primary" id="btn-do-save" data-i18n="doSave">保存する</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-share">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="share-title">
+        <h3 id="share-title" data-i18n="shareTitle">共有する前に確認</h3>
+        <p data-i18n-html="shareIntro">この作品に、次の内容が含まれていないことを<br />確認してください。</p>
+        <ul>
+          <li data-i18n="shareLi1">誰かを傷つける表現や嫌がらせ</li>
+          <li data-i18n="shareLi2">宗教や政治の主張</li>
+          <li data-i18n="shareLi3">テロや犯罪を肯定する内容</li>
+          <li data-i18n="shareLi4">個人情報（名前・住所・連絡先など）</li>
+        </ul>
+        <div class="m-actions">
+          <button class="ghost" data-close-modal="modal-share" data-i18n="cancel">やめる</button>
+          <button class="primary" id="btn-share-confirm" data-i18n="shareConfirm">問題ないので共有する</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-confirm">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3 id="confirm-title">確認</h3>
+        <p id="confirm-text"></p>
+        <div class="m-actions">
+          <button class="ghost" data-close-modal="modal-confirm" data-i18n="cancel">やめる</button>
+          <button class="danger" id="btn-confirm-ok" data-i18n="confirmOk">実行する</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-settings">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <h3 id="settings-title" data-i18n="settingsTitle">設定</h3>
+        <p class="settings-label" data-i18n="designLabel">デザイン</p>
+        <div class="design-row">
+          <button class="design-card" data-design="light">
+            <span class="design-swatch"><span style="background:#f6f6f3;"></span><span style="background:#e8b400;"></span><span style="background:#e83e77;"></span></span>
+            <span class="dc-name" data-i18n="designLightName">デザイン1</span>
+            <span class="dc-desc" data-i18n-html="designLightDesc">明るくて丸みのある、<br />ライト版のデザインです。</span>
+          </button>
+          <button class="design-card" data-design="classic">
+            <span class="design-swatch"><span style="background:#101013;"></span><span style="background:#d8ff3d;"></span><span style="background:#ff3d5e;"></span></span>
+            <span class="dc-name" data-i18n="designClassicName">デザイン2</span>
+            <span class="dc-desc" data-i18n-html="designClassicDesc">最初の版の、黒ベースで<br />ネオンが効いたストリート風です。</span>
+          </button>
+        </div>
+        <p class="settings-label" data-i18n="layoutLabel">配置</p>
+        <div class="design-row">
+          <button class="design-card" data-layout-card="standard">
+            <span class="layout-mock mock-standard"><i class="mk-canvas"></i><i class="mk-bar"></i><i class="mk-bar mk-accent"></i></span>
+            <span class="dc-name" data-i18n="layout1Name">配置1</span>
+            <span class="dc-desc" data-i18n-html="layout1Desc">今までの配置です。<br />キャンバスの下にツールが並びます。</span>
+          </button>
+          <button class="design-card" data-layout-card="illust">
+            <span class="layout-mock mock-illust"><i class="mk-rail"></i><i class="mk-canvas"></i><span class="mk-side"><i></i><i class="mk-accent"></i><i></i></span></span>
+            <span class="dc-name" data-i18n="layout2Name">配置2（イラストツール風）</span>
+            <span class="dc-desc" data-i18n-html="layout2Desc">左にツール、中央にキャンバス、<br />右に色やレイヤーを置く配置です。</span>
+          </button>
+        </div>
+        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="layoutNote">配置は「書く」画面の上のボタンからも<br />切り替えられます。<br />選んだ配置はこのブラウザに記憶されます。</p>
+        <p class="settings-label" data-i18n="fxLabel">表現（エフェクト）</p>
+        <div class="toggle-row">
+          <span data-i18n="dripLabel">タレ（垂れ）表現</span>
+          <button class="toggle-btn on" data-fx-toggle="drip">ON</button>
+        </div>
+        <div class="toggle-row">
+          <span data-i18n="canHoldLabel">スプレー缶を持つ表現</span>
+          <button class="toggle-btn on" data-fx-toggle="can">ON</button>
+        </div>
+        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="fxNote">同じ場所に長く吹くと、タレが垂れます。<br />缶を持つ表現では、描く場所にスプレー缶が出ます。</p>
+        <p class="settings-label" data-i18n="canSection">スプレー缶・色の付き方</p>
+        <div class="toggle-row">
+          <span data-i18n="autoRefillLabel">自動補充（空になったら自動で補充）</span>
+          <button class="toggle-btn" data-auto-toggle>OFF</button>
+        </div>
+        <div class="density-row">
+          <span data-i18n="densityLabel">色の付きやすさ</span>
+          <input type="range" class="density-slider" min="50" max="150" step="10" value="100" aria-label="Color coverage" />
+          <span class="density-val">100%</span>
+        </div>
+        <div class="density-row">
+          <span data-i18n="dripRateLabel">タレる率（タレやすさ）</span>
+          <input type="range" class="drip-slider" min="0" max="200" step="10" value="100" aria-label="Drip rate" />
+          <span class="drip-val">100%</span>
+        </div>
+        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="dripRateNote">タレ表現がONのときに効きます。<br />0%でタレは出ません。<br />大きくすると、短く吹いても垂れやすくなります。</p>
+        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="canSettingsNote">缶の容量は3倍になりました。<br />自動補充をONにすると、空になったときに<br />自動で振って補充します。<br />色の付きやすさは粒の数と濃さを変えます。</p>
+        <p class="settings-label" data-i18n="langLabel">言語</p>
+        <div style="margin-top:0.4rem;">
+          <select class="lang-select" data-lang-select aria-label="Language">
+            <option value="ja">日本語</option>
+            <option value="en">English</option>
+            <option value="zh">中文（简体）</option>
+            <option value="ru">Русский</option>
+          </select>
+        </div>
+        <p class="tpl-note" style="margin-top:0.9rem;" data-i18n-html="settingsNote">デザインと言語の選択は、<br />このブラウザに記憶されます。</p>
+        <div class="m-actions">
+          <button class="primary" data-close-modal="modal-settings" data-i18n="close">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <input type="file" id="file-input" accept=".json,.graffiti.json,image/png,image/jpeg,image/webp" style="display:none" />
+    <div class="toast" id="toast"></div>
+
+    <script>
+      "use strict";
+      /* ============================================================
+         ワングラフィティ、ワンメッセージ 公開用ライト版
+         企画: hb24a065-ui / AIと共同制作
+         保存はこのブラウザ内 (localStorage)。公開ボードは持たず、
+         交換ファイル / PNG / 共有で作品を渡す方式。
+         言語: 日本語 / English / 中文 / Русский (ブラウザに記憶)
+      ============================================================ */
+      var I18N = {
+        ja: {
+          appTitle: "ワングラフィティ、ワンメッセージ",
+          appTitleHtml: "ワングラフィティ<br />ワンメッセージ",
+          tagline: "スプレー缶1本で、壁に自由にラクガキ。<br />伝えたい一言を、吹き付けて残そう。",
+          toMenu: "メニューへ進む", termsRead: "利用規約を読む", termsBtn: "利用規約",
+          cautionNoteStrong: "遊ぶ前のお願い：",
+          cautionNote: "誰かを傷つける表現、宗教や政治の主張、<br />テロを肯定する内容は描かないでください。<br />実在の壁や物への落書きは犯罪です。<br />このゲームの中だけで楽しみましょう。",
+          credit: "企画：hb24a065-ui ／ AIと共同制作",
+          footerApp: "ワングラフィティ、ワンメッセージ 公開用ライト版",
+          langLabel: "言語",
+          menu: "メニュー", toTitle: "タイトルへ", backMenu: "← メニュー",
+          cardDraw: "書く", cardDrawDesc: "壁を選んでスプレーで自由にラクガキ。<br />拡大して細かいところまで描けます。<br />テンプレをなぞる描き方もできます。",
+          cardExchange: "交換・公開", cardExchangeDesc: "作品をファイルや画像で書き出して、<br />友達に渡せます。<br />もらった作品の取り込みもできます。",
+          cardGallery: "ギャラリー", cardGalleryDesc: "保存した作品の一覧です。<br />見返したり、壁に開いて<br />続きを描いたりできます。",
+          cautionBtn: "遊ぶ前のお願い",
+          draw: "書く", pngSave: "PNGで保存", saveWork: "作品を保存",
+          cautionBanner: "誰かを傷つける表現・宗教や政治の主張・<br />テロを肯定する内容は描かないでください。<br />実在の壁への落書きは犯罪です。ゲームの中だけで楽しもう。",
+          zoomFit: "全体", zoomInAria: "拡大", zoomOutAria: "縮小",
+          mode: "モード", mSpray: "スプレー", mText: "文字ステンシル", mShape: "形ステンシル", mMove: "移動",
+          wall: "壁", wall_concrete: "コンクリート", wall_brick: "レンガ", wall_shutter: "シャッター", wall_white: "ホワイト", wall_blackboard: "黒板",
+          stencilTextPh: "吹き付けたい一言（例：ありがとう）", textSize: "文字の大きさ", shapeSize: "形の大きさ",
+          stencilHint: "壁をタップ／クリックした場所に吹き付けます",
+          color: "色", customColor: "自由色",
+          cap: "キャップ（吹き方）", capSkinny: "細キャップ", capStandard: "標準キャップ", capFat: "太キャップ", capWide: "ワイド",
+          size: "太さ", can: "スプレー缶", fuelLeft: "残量", shake: "缶を振る",
+          undo: "← 戻す", redo: "進む →", undoShort: "戻す", redoShort: "進む", clear: "全消し", toExchange: "交換・公開へ",
+          exchange: "交換・公開",
+          exNowTitle: "今描いている作品を渡す",
+          exNowDesc: "交換ファイル（.graffiti.json）を送ると、<br />相手もこのゲームで開いて見たり、<br />続きを描いたりできます。<br />PNG画像は見る専用の渡し方です。<br />共有の前に、内容の確認画面が出ます。",
+          exThumbAlt: "今描いている作品のプレビュー",
+          shareFile: "交換ファイルを共有・書き出し", sharePng: "PNG画像を共有・書き出し", openInDraw: "書く画面で開く",
+          exImportTitle: "もらった作品を取り込む",
+          exImportDesc: "友達からもらった交換ファイル<br />（.graffiti.json）やPNG画像を選ぶと、<br />ギャラリーに追加されます。<br />知らない人からもらったファイルは<br />開かないでください。",
+          importBtn: "ファイルを選んで取り込む",
+          exRuleTitle: "公開するときの約束",
+          exRuleDesc: "SNSや動画への投稿・配信はOKです。<br />その際も、誰かを傷つける表現、<br />宗教や政治の主張、テロを肯定する内容の<br />作品は公開しないでください。<br />詳しくは利用規約をご覧ください。",
+          gallery: "ギャラリー（マイグラフィティ）", newDraw: "新しく書く",
+          galleryNote: "保存した作品はこのブラウザの中に残ります。<br />大事な作品は交換ファイルやPNGでも<br />書き出して、手元に残してください。",
+          emptyGallery: "まだ保存した作品がありません。<br />「書く」で描いて、「作品を保存」するとここに並びます。",
+          cautionTitle: "遊ぶ前のお願い",
+          cautionIntro: "このゲームは、ゲームの中の壁にだけ<br />ラクガキを楽しむものです。<br />みんなが気持ちよく遊べるよう、<br />次のことを守ってください。",
+          cautionLi1: "誰かを傷つける表現や、嫌がらせの内容は描かない",
+          cautionLi2: "宗教や政治の主張を描かない",
+          cautionLi3: "テロや犯罪を肯定・応援する内容は描かない",
+          cautionLi4: "実在の壁・建物・物への落書きは犯罪です。絶対にしない",
+          cautionLi5: "個人情報（名前・住所・電話番号など）は描かない",
+          cautionOutro: "作品を公開・交換するときも同じです。<br />守れない作品は公開しないでください。",
+          cautionOk: "守って遊びます",
+          termsTitle: "利用規約（簡易版）",
+          t1h: "1. このゲームについて",
+          t1b: "「ワングラフィティ、ワンメッセージ」は、<br />ゲームの中の壁にスプレーで自由に<br />ラクガキを楽しむ作品です。<br />企画・アイデアの権利は企画者 hb24a065-ui に<br />帰属します。<br />本作品はAIと共同で制作されました。",
+          t2h: "2. 配信・動画について",
+          t2b: "このゲームのプレイ動画・配信・<br />スクリーンショットの投稿は自由です。<br />投稿の際は、作品名<br />「ワングラフィティ、ワンメッセージ」と<br />企画者 hb24a065-ui のクレジットを<br />入れてもらえると嬉しいです。",
+          t3h: "3. 禁止事項",
+          t3li1: "このゲームのコードを取得・解析・改変すること、二次利用・再配布すること",
+          t3li2: "政治的な主張や活動に利用すること",
+          t3li3: "テロ行為や犯罪行為に利用すること、またはそれらを肯定する目的で使うこと",
+          t3li4: "宗教を攻撃したり、宗教的な主張に利用すること",
+          t3li5: "他の人を傷つける表現、差別的な表現、個人情報を描いたり公開したりすること",
+          t3li6: "実在の壁・建物・物へ落書きすること（このゲームは現実の落書きを勧めるものではありません）",
+          t4h: "4. 作品の保存について",
+          t4b: "公開用ライト版で保存した作品は、<br />お使いのブラウザの中に保存されます。<br />ブラウザのデータを消すと作品も消えるため、<br />大事な作品は交換ファイルやPNGで<br />書き出して保管してください。<br />保存した作品の内容についての責任は、<br />描いた本人にあります。",
+          t5h: "5. 免責",
+          t5b: "このゲームは予告なく内容を変更・<br />公開を終了する場合があります。<br />利用によって生じたトラブルについて、<br />企画者は責任を負いかねます。",
+          close: "閉じる", cancel: "やめる",
+          saveTitle: "作品を保存", saveNameLabel: "作品タイトル", saveNamePh: "例：放課後の壁",
+          saveMsgLabel: "一言メッセージ", saveMsgPh: "例：明日もがんばろう",
+          saveNote: "誰かを傷つける内容・宗教や政治の主張・<br />テロを肯定する内容・個人情報は<br />保存／公開しないでください。",
+          doSave: "保存する",
+          shareTitle: "共有する前に確認",
+          shareIntro: "この作品に、次の内容が含まれていないことを<br />確認してください。",
+          shareLi1: "誰かを傷つける表現や嫌がらせ",
+          shareLi2: "宗教や政治の主張",
+          shareLi3: "テロや犯罪を肯定する内容",
+          shareLi4: "個人情報（名前・住所・連絡先など）",
+          shareConfirm: "問題ないので共有する",
+          confirmOk: "実行する", confirmDefault: "確認",
+          toastFit: "全体表示にしました", toastShake: "缶を振って補充しました",
+          toastFuelEmpty: "缶が空です。「缶を振る」で補充してください", toastFuelOut: "缶が空になりました",
+          toastNeedText: "一言を入力してください", toastCleared: "全消ししました",
+          toastSaved: "ギャラリーに保存しました",
+          toastQuota: "保存容量がいっぱいです。古い作品を削除するか、ファイルで書き出してください",
+          toastDeleted: "削除しました", toastPng: "PNGを書き出しました", toastFile: "交換ファイルを書き出しました",
+          toastShareFallback: "共有機能がない環境のため、交換ファイルを書き出しました",
+          toastImported: "ギャラリーに取り込みました",
+          toastImportFull: "保存容量がいっぱいで取り込めませんでした",
+          toastImportDup: "同じ作品がすでにギャラリーにあります",
+          toastBadFile: "交換ファイルを読み込めませんでした",
+          toastNoData: "作品データが見つかりませんでした",
+          toastBadImage: "画像を読み込めませんでした",
+          toastOpenFail: "作品を開けませんでした",
+          toastOpened: "「{t}」を開きました。続きが描けます",
+          confirmClearTitle: "全消ししますか？",
+          confirmClearText: "壁のラクガキを全部消します。「戻す」で1回だけ取り消せます。",
+          confirmDelTitle: "作品を削除しますか？",
+          confirmDelText: "「{t}」をギャラリーから削除します。書き出したファイルがある場合、そちらは残ります。",
+          gOpen: "壁に開く", gShare: "共有", gFile: "交換ファイル", gPng: "PNG", gDel: "削除",
+          wallMeta: "壁：", untitled: "無題", importedWork: "取り込んだ作品",
+          settingsBtn: "設定", settingsTitle: "設定",
+          designLabel: "デザイン",
+          designLightName: "デザイン1", designLightDesc: "明るくて丸みのある、<br />ライト版のデザインです。",
+          designClassicName: "デザイン2", designClassicDesc: "最初の版の、黒ベースで<br />ネオンが効いたストリート風です。",
+          settingsNote: "デザインと言語の選択は、<br />このブラウザに記憶されます。",
+          layoutLabel: "配置", layout1Short: "配置1", layout2Short: "配置2",
+          layout1Name: "配置1", layout1Desc: "今までの配置です。<br />キャンバスの下にツールが並びます。",
+          layout2Name: "配置2（イラストツール風）", layout2Desc: "左にツール、中央にキャンバス、<br />右に色やレイヤーを置く配置です。",
+          layoutNote: "配置は「書く」画面の上のボタンからも<br />切り替えられます。<br />選んだ配置はこのブラウザに記憶されます。",
+          toastLayout: "配置を切り替えました",
+          toastDesign: "デザインを切り替えました",
+          fxLabel: "表現（エフェクト）",
+          dripLabel: "タレ（垂れ）表現", canHoldLabel: "スプレー缶を持つ表現",
+          fxNote: "同じ場所に長く吹くと、タレが垂れます。<br />缶を持つ表現では、描く場所にスプレー缶が出ます。",
+          fxOn: "ON", fxOff: "OFF",
+          canSection: "スプレー缶・色の付き方",
+          autoRefillLabel: "自動補充（空になったら自動で補充）",
+          densityLabel: "色の付きやすさ",
+          dripRateLabel: "タレる率（タレやすさ）",
+          dripRateNote: "タレ表現がONのときに効きます。<br />0%でタレは出ません。<br />大きくすると、短く吹いても垂れやすくなります。",
+          glitterLabel: "ラメカラー（きらきら）",
+          glitterNote: "選ぶとキラキラ光るラメ入りで吹き付けます",
+          glitter_gold: "ラメ・ゴールド", glitter_silver: "ラメ・シルバー", glitter_pink: "ラメ・ピンク", glitter_aqua: "ラメ・アクア", glitter_violet: "ラメ・バイオレット", glitter_green: "ラメ・グリーン",
+          layerLabel: "レイヤー", layer1: "レイヤー1", layer2: "レイヤー2",
+          opacityLabel: "透明度", layerShown: "表示中", layerHidden: "非表示", layerClear: "消す",
+          layerNote: "描くレイヤーを選んでください。<br />レイヤー2がレイヤー1の上に重なります。<br />透明度と表示／非表示はレイヤーごとに変えられます。",
+          toastLayerCleared: "レイヤーを消しました", toastLayerHidden: "隠したレイヤーには描けません。表示に戻してください",
+          canSettingsNote: "缶の容量は3倍になりました。<br />自動補充をONにすると、空になったときに<br />自動で振って補充します。<br />色の付きやすさは粒の数と濃さを変えます。",
+          toastAutoRefill: "缶が空になったので、自動で補充しました",
+          zoomCtl: "拡大・縮小", zoomLockDo: "ロックする", zoomLockUndo: "ロック中（タップで解除）",
+          zoomHide: "隠す", zoomShow: "ズーム操作を表示",
+          toastZoomLocked: "ズームをロックしました", toastZoomUnlocked: "ズームのロックを外しました",
+          toastZoomIsLocked: "ズームはロック中です",
+          drawerTitle: "操作メニュー", drawerAria: "操作メニューを開く",
+          tplLabel: "テンプレ（お手本）",
+          tpl_star: "星", tpl_heart: "ハート", tpl_cat: "ねこ", tpl_house: "おうち",
+          tpl_rocket: "ロケット", tpl_fish: "さかな", tpl_crown: "王冠", tpl_smile: "スマイル",
+          tpl_thanks: "ありがとう", tpl_hello: "あいさつ",
+          tplGuide: "下書き",
+          tplShow: "表示中", tplHide: "隠す",
+          tplClear: "下書きを消す",
+          tplNote: "壁に薄い下書きが出ます。<br />線をなぞったり、中を色塗りみたいに吹き付けてみよう。<br />下書きは保存やPNGには入りません。",
+          toastTplSet: "下書きを置きました。なぞったり色塗りしてみよう",
+          toastTplCleared: "下書きを消しました",
+          phraseLabel: "一言のお手本：",
+          phrases: ["ありがとう", "がんばれ！", "おめでとう", "だいすき", "おつかれさま", "HELLO!"],
+          tplThanksWord: "ありがとう", tplHelloWord: "こんにちは"
+        },
+        en: {
+          appTitle: "One Graffiti, One Message",
+          appTitleHtml: "One Graffiti,<br />One Message",
+          tagline: "One spray can, a whole wall of freedom.<br />Leave the one message you want to say.",
+          toMenu: "Go to menu", termsRead: "Read the terms", termsBtn: "Terms of use",
+          cautionNoteStrong: "Before you play: ",
+          cautionNote: "Please don't draw anything that hurts others,<br />religious or political statements, or content<br />that supports terrorism.<br />Graffiti on real walls or property is a crime —<br />enjoy it only inside this game.",
+          credit: "Project: hb24a065-ui / Co-created with AI",
+          footerApp: "One Graffiti, One Message — Public Light Edition",
+          langLabel: "Language",
+          menu: "Menu", toTitle: "Back to title", backMenu: "← Menu",
+          cardDraw: "Draw", cardDrawDesc: "Pick a wall and spray freely.<br />Zoom in to work on the fine details.<br />You can also trace a template.",
+          cardExchange: "Share & Exchange", cardExchangeDesc: "Export your work as a file or image<br />to give to friends.<br />You can also import works you receive.",
+          cardGallery: "Gallery", cardGalleryDesc: "Your saved works.<br />Look back at them, or open one<br />on the wall and keep drawing.",
+          cautionBtn: "Before you play",
+          draw: "Draw", pngSave: "Save as PNG", saveWork: "Save work",
+          cautionBanner: "Don't draw anything that hurts others,<br />religious or political statements, or content<br />supporting terrorism.<br />Graffiti on real walls is a crime — keep it in the game.",
+          zoomFit: "Fit", zoomInAria: "Zoom in", zoomOutAria: "Zoom out",
+          mode: "Mode", mSpray: "Spray", mText: "Text stencil", mShape: "Shape stencil", mMove: "Move",
+          wall: "Wall", wall_concrete: "Concrete", wall_brick: "Brick", wall_shutter: "Shutter", wall_white: "White", wall_blackboard: "Blackboard",
+          stencilTextPh: "One message to spray (e.g. Thank you)", textSize: "Text size", shapeSize: "Shape size",
+          stencilHint: "Tap / click the wall to spray it there",
+          color: "Color", customColor: "Custom color",
+          cap: "Cap (spray style)", capSkinny: "Skinny cap", capStandard: "Standard cap", capFat: "Fat cap", capWide: "Wide",
+          size: "Thickness", can: "Spray can", fuelLeft: "Left", shake: "Shake can",
+          undo: "← Undo", redo: "Redo →", undoShort: "Undo", redoShort: "Redo", clear: "Clear all", toExchange: "Share & exchange",
+          exchange: "Share & Exchange",
+          exNowTitle: "Give the work you're drawing",
+          exNowDesc: "Send an exchange file (.graffiti.json) and<br />the other person can open it in this game,<br />view it, and keep drawing.<br />A PNG is view-only.<br />A confirmation screen appears before sharing.",
+          exThumbAlt: "Preview of the work you're drawing",
+          shareFile: "Share / export exchange file", sharePng: "Share / export PNG image", openInDraw: "Open in Draw",
+          exImportTitle: "Import a work you received",
+          exImportDesc: "Choose an exchange file (.graffiti.json)<br />or PNG image from a friend to add it<br />to your gallery.<br />Don't open files from people you don't know.",
+          importBtn: "Choose a file to import",
+          exRuleTitle: "Promises when publishing",
+          exRuleDesc: "Posting to social media and streaming<br />videos is OK.<br />Even then, don't publish works that hurt others,<br />religious or political statements, or content<br />supporting terrorism.<br />See the terms for details.",
+          gallery: "Gallery (My Graffiti)", newDraw: "Draw new",
+          galleryNote: "Saved works stay in this browser.<br />For works you care about, also export<br />an exchange file or PNG to keep.",
+          emptyGallery: "No saved works yet.<br />Draw in “Draw” and press “Save work” to line them up here.",
+          cautionTitle: "Before you play",
+          cautionIntro: "This game is only for graffiti on walls<br />inside the game.<br />So everyone can enjoy it,<br />please follow these rules.",
+          cautionLi1: "Don't draw expressions that hurt others, or harassment",
+          cautionLi2: "Don't draw religious or political statements",
+          cautionLi3: "Don't draw content that supports or praises terrorism or crime",
+          cautionLi4: "Graffiti on real walls, buildings or property is a crime. Never do it",
+          cautionLi5: "Don't draw personal information (names, addresses, phone numbers)",
+          cautionOutro: "The same applies when publishing or exchanging works.<br />Please don't publish works that break these rules.",
+          cautionOk: "I'll follow the rules",
+          termsTitle: "Terms of Use (summary)",
+          t1h: "1. About this game",
+          t1b: "\"One Graffiti, One Message\" is a game for<br />enjoying free spray graffiti on walls<br />inside the game.<br />The rights to the concept and idea belong<br />to the planner, hb24a065-ui.<br />This work was co-created with AI.",
+          t2h: "2. Streaming and videos",
+          t2b: "Gameplay videos, streams, and screenshots<br />of this game may be posted freely.<br />When posting, we'd appreciate crediting<br />the title \"One Graffiti, One Message\"<br />and the planner hb24a065-ui.",
+          t3h: "3. Prohibited acts",
+          t3li1: "Obtaining, analyzing, or modifying this game's code, or reusing / redistributing it",
+          t3li2: "Using it for political statements or activities",
+          t3li3: "Using it for terrorism or crime, or to support them",
+          t3li4: "Attacking religions or using it for religious statements",
+          t3li5: "Drawing or publishing content that hurts others, discriminatory content, or personal information",
+          t3li6: "Graffiti on real walls, buildings, or property (this game does not encourage real graffiti)",
+          t4h: "4. About saved works",
+          t4b: "In the public light edition, saved works<br />are stored in your browser.<br />If you clear your browser data, the works<br />are deleted too, so export important works<br />as exchange files or PNGs.<br />The person who drew a work is responsible<br />for its content.",
+          t5h: "5. Disclaimer",
+          t5b: "This game may be changed or taken down<br />without notice.<br />The planner cannot take responsibility<br />for any trouble arising from its use.",
+          close: "Close", cancel: "Cancel",
+          saveTitle: "Save work", saveNameLabel: "Work title", saveNamePh: "e.g. The wall after school",
+          saveMsgLabel: "One message", saveMsgPh: "e.g. Let's do our best tomorrow",
+          saveNote: "Don't save or publish content that hurts others,<br />religious or political statements, content<br />supporting terrorism, or personal information.",
+          doSave: "Save",
+          shareTitle: "Check before sharing",
+          shareIntro: "Please confirm this work contains<br />none of the following.",
+          shareLi1: "Expressions that hurt others, or harassment",
+          shareLi2: "Religious or political statements",
+          shareLi3: "Content supporting terrorism or crime",
+          shareLi4: "Personal information (names, addresses, contacts)",
+          shareConfirm: "It's fine — share it",
+          confirmOk: "Do it", confirmDefault: "Confirm",
+          toastFit: "Fit to screen", toastShake: "Shook the can — refilled",
+          toastFuelEmpty: "The can is empty. Press “Shake can” to refill", toastFuelOut: "The can ran out",
+          toastNeedText: "Enter a message first", toastCleared: "Cleared",
+          toastSaved: "Saved to the gallery",
+          toastQuota: "Storage is full. Delete old works or export them as files",
+          toastDeleted: "Deleted", toastPng: "Exported as PNG", toastFile: "Exported the exchange file",
+          toastShareFallback: "Sharing isn't available here, so the exchange file was exported instead",
+          toastImported: "Added to the gallery",
+          toastImportFull: "Storage is full — couldn't import",
+          toastImportDup: "That work is already in your gallery",
+          toastBadFile: "Couldn't read the exchange file",
+          toastNoData: "No work data found in the file",
+          toastBadImage: "Couldn't load the image",
+          toastOpenFail: "Couldn't open the work",
+          toastOpened: "Opened “{t}”. You can keep drawing",
+          confirmClearTitle: "Clear everything?",
+          confirmClearText: "Erases all graffiti on the wall. You can undo once with “Undo”.",
+          confirmDelTitle: "Delete this work?",
+          confirmDelText: "Deletes “{t}” from the gallery. Exported files are not affected.",
+          gOpen: "Open on wall", gShare: "Share", gFile: "Exchange file", gPng: "PNG", gDel: "Delete",
+          wallMeta: "Wall: ", untitled: "Untitled", importedWork: "Imported work",
+          settingsBtn: "Settings", settingsTitle: "Settings",
+          designLabel: "Design",
+          designLightName: "Design 1", designLightDesc: "The bright, rounded<br />light-edition design.",
+          designClassicName: "Design 2", designClassicDesc: "The first edition's dark,<br />neon street style.",
+          settingsNote: "Your design and language choices<br />are remembered in this browser.",
+          layoutLabel: "Layout", layout1Short: "Layout 1", layout2Short: "Layout 2",
+          layout1Name: "Layout 1", layout1Desc: "The current layout.<br />Tools sit below the canvas.",
+          layout2Name: "Layout 2 (Illustration style)", layout2Desc: "Tools on the left, canvas in the center,<br />colors and layers on the right.",
+          layoutNote: "You can also switch layouts from<br />the buttons at the top of the Draw screen.<br />Your choice is remembered in this browser.",
+          toastLayout: "Layout switched",
+          toastDesign: "Design switched",
+          fxLabel: "Effects",
+          dripLabel: "Paint drips", canHoldLabel: "Hand holding the spray can",
+          fxNote: "Hold the spray in one spot and the paint drips down.<br />With the can display on, a spray can appears at your drawing point.",
+          fxOn: "ON", fxOff: "OFF",
+          canSection: "Spray can & coverage",
+          autoRefillLabel: "Auto-refill (refill automatically when empty)",
+          densityLabel: "Color coverage",
+          dripRateLabel: "Drip rate",
+          dripRateNote: "Works when paint drips are ON.<br />At 0% no drips appear.<br />Higher values drip even with short sprays.",
+          glitterLabel: "Glitter colors (sparkly)",
+          glitterNote: "Sprays with sparkling glitter flakes",
+          glitter_gold: "Glitter gold", glitter_silver: "Glitter silver", glitter_pink: "Glitter pink", glitter_aqua: "Glitter aqua", glitter_violet: "Glitter violet", glitter_green: "Glitter green",
+          layerLabel: "Layers", layer1: "Layer 1", layer2: "Layer 2",
+          opacityLabel: "Opacity", layerShown: "Showing", layerHidden: "Hidden", layerClear: "Clear",
+          layerNote: "Choose the layer to draw on.<br />Layer 2 sits on top of Layer 1.<br />Opacity and visibility can be set per layer.",
+          toastLayerCleared: "Layer cleared", toastLayerHidden: "You can't draw on a hidden layer. Make it visible first",
+          canSettingsNote: "The can capacity is now larger.<br />With auto-refill on, the can refills<br />automatically when it runs out.<br />Coverage changes the particle count and opacity.",
+          toastAutoRefill: "The can ran out — auto-refilled",
+          zoomCtl: "Zoom", zoomLockDo: "Lock zoom", zoomLockUndo: "Locked (tap to unlock)",
+          zoomHide: "Hide", zoomShow: "Show zoom controls",
+          toastZoomLocked: "Zoom locked", toastZoomUnlocked: "Zoom unlocked",
+          toastZoomIsLocked: "Zoom is locked",
+          drawerTitle: "Quick menu", drawerAria: "Open the quick menu",
+          tplLabel: "Templates (guides)",
+          tpl_star: "Star", tpl_heart: "Heart", tpl_cat: "Cat", tpl_house: "House",
+          tpl_rocket: "Rocket", tpl_fish: "Fish", tpl_crown: "Crown", tpl_smile: "Smile",
+          tpl_thanks: "Thank you", tpl_hello: "Greeting",
+          tplGuide: "Guide",
+          tplShow: "Showing", tplHide: "Hide",
+          tplClear: "Clear guide",
+          tplNote: "A faint guide appears on the wall.<br />Trace the lines, or fill it in like a coloring page.<br />The guide is not included in saves or PNGs.",
+          toastTplSet: "Guide placed — trace it or color it in",
+          toastTplCleared: "Guide cleared",
+          phraseLabel: "Message ideas:",
+          phrases: ["Thank you", "You can do it!", "Congrats!", "Love you", "Good job", "HELLO!"],
+          tplThanksWord: "THANK YOU", tplHelloWord: "HELLO"
+        },
+        zh: {
+          appTitle: "一面涂鸦，一句话",
+          appTitleHtml: "一面涂鸦<br />一句话",
+          tagline: "一罐喷漆，一面自由的墙。<br />喷上你想说的一句话。",
+          toMenu: "进入菜单", termsRead: "查看使用条款", termsBtn: "使用条款",
+          cautionNoteStrong: "游玩前请注意：",
+          cautionNote: "请勿绘制伤害他人的内容、<br />宗教或政治主张、支持恐怖主义的内容。<br />在真实的墙壁或物品上涂鸦是犯罪行为，<br />请只在本游戏中享受。",
+          credit: "策划：hb24a065-ui / 与 AI 共同创作",
+          footerApp: "一面涂鸦，一句话 公开轻量版",
+          langLabel: "语言",
+          menu: "菜单", toTitle: "回标题", backMenu: "← 菜单",
+          cardDraw: "绘画", cardDrawDesc: "选择一面墙，用喷漆自由涂鸦。<br />可以放大来画细节。<br />也可以描着模板画。",
+          cardExchange: "交换・公开", cardExchangeDesc: "把作品导出为文件或图片，<br />送给朋友。<br />也可以导入收到的作品。",
+          cardGallery: "画廊", cardGalleryDesc: "已保存作品的列表。<br />可以回顾，也可以打开到墙上<br />继续画。",
+          cautionBtn: "游玩前须知",
+          draw: "绘画", pngSave: "保存为 PNG", saveWork: "保存作品",
+          cautionBanner: "请勿绘制伤害他人的内容、<br />宗教或政治主张、支持恐怖主义的内容。<br />在真实墙壁上涂鸦是犯罪，请只在游戏中享受。",
+          zoomFit: "全图", zoomInAria: "放大", zoomOutAria: "缩小",
+          mode: "模式", mSpray: "喷漆", mText: "文字模板", mShape: "图形模板", mMove: "移动",
+          wall: "墙壁", wall_concrete: "混凝土", wall_brick: "砖墙", wall_shutter: "卷帘门", wall_white: "白墙", wall_blackboard: "黑板",
+          stencilTextPh: "想喷的一句话（例：谢谢你）", textSize: "文字大小", shapeSize: "图形大小",
+          stencilHint: "点击／点按墙壁即可喷到该位置",
+          color: "颜色", customColor: "自定义颜色",
+          cap: "喷头（喷法）", capSkinny: "细喷头", capStandard: "标准喷头", capFat: "粗喷头", capWide: "宽喷头",
+          size: "粗细", can: "喷漆罐", fuelLeft: "剩余", shake: "摇一摇罐子",
+          undo: "← 撤销", redo: "重做 →", undoShort: "撤销", redoShort: "重做", clear: "全部清除", toExchange: "去交换・公开",
+          exchange: "交换・公开",
+          exNowTitle: "把正在画的作品送出去",
+          exNowDesc: "发送交换文件（.graffiti.json），<br />对方可以在本游戏中打开、查看<br />并继续绘画。<br />PNG 图片只能查看。<br />分享前会显示确认画面。",
+          exThumbAlt: "正在绘制的作品预览",
+          shareFile: "分享／导出交换文件", sharePng: "分享／导出 PNG 图片", openInDraw: "在绘画画面打开",
+          exImportTitle: "导入收到的作品",
+          exImportDesc: "选择朋友发来的交换文件<br />（.graffiti.json）或 PNG 图片，<br />即可加入画廊。<br />请勿打开陌生人发来的文件。",
+          importBtn: "选择文件导入",
+          exRuleTitle: "公开时的约定",
+          exRuleDesc: "可以在社交媒体发布，<br />也可以直播、投稿视频。<br />但请勿公开展示伤害他人的内容、<br />宗教或政治主张、支持恐怖主义的作品。<br />详情请查看使用条款。",
+          gallery: "画廊（我的涂鸦）", newDraw: "画新的",
+          galleryNote: "保存的作品会保留在这个浏览器中。<br />重要的作品请同时导出<br />交换文件或 PNG 保存。",
+          emptyGallery: "还没有保存的作品。<br />在“绘画”中画好后按“保存作品”，作品会出现在这里。",
+          cautionTitle: "游玩前须知",
+          cautionIntro: "本游戏只用于在游戏内的<br />墙壁上涂鸦。<br />为了让大家玩得开心，<br />请遵守以下规则。",
+          cautionLi1: "不要绘制伤害他人或骚扰的内容",
+          cautionLi2: "不要绘制宗教或政治主张",
+          cautionLi3: "不要绘制支持或赞美恐怖主义、犯罪的内容",
+          cautionLi4: "在真实的墙壁、建筑或物品上涂鸦是犯罪，绝对不要做",
+          cautionLi5: "不要绘制个人信息（姓名、地址、电话号码等）",
+          cautionOutro: "公开或交换作品时同样适用。<br />请勿公开违反规则的作品。",
+          cautionOk: "我会遵守规则",
+          termsTitle: "使用条款（简要版）",
+          t1h: "1. 关于本游戏",
+          t1b: "《一面涂鸦，一句话》是一款在游戏内的<br />墙壁上用喷漆自由涂鸦的作品。<br />策划与创意的权利归策划者<br />hb24a065-ui 所有。<br />本作品与 AI 共同创作。",
+          t2h: "2. 直播与视频",
+          t2b: "可以自由发布本游戏的游玩视频、<br />直播和截图。<br />发布时如能标注作品名<br />《一面涂鸦，一句话》和策划者<br />hb24a065-ui，我们会非常感谢。",
+          t3h: "3. 禁止事项",
+          t3li1: "获取、解析、修改本游戏的代码，或二次利用、再分发",
+          t3li2: "用于政治主张或政治活动",
+          t3li3: "用于恐怖行为或犯罪行为，或用于支持它们",
+          t3li4: "攻击宗教，或用于宗教主张",
+          t3li5: "绘制或公开伤害他人、歧视性内容或个人信息",
+          t3li6: "在真实的墙壁、建筑或物品上涂鸦（本游戏不鼓励现实中的涂鸦）",
+          t4h: "4. 关于作品保存",
+          t4b: "在公开轻量版中，保存的作品<br />存放在您的浏览器里。<br />清除浏览器数据后作品也会消失，<br />重要作品请导出为交换文件或 PNG 保存。<br />作品内容的责任由绘制者本人承担。",
+          t5h: "5. 免责声明",
+          t5b: "本游戏可能在不通知的情况下<br />变更内容或停止公开。<br />因使用本游戏产生的纠纷，<br />策划者不承担责任。",
+          close: "关闭", cancel: "取消",
+          saveTitle: "保存作品", saveNameLabel: "作品标题", saveNamePh: "例：放学后的墙",
+          saveMsgLabel: "一句话", saveMsgPh: "例：明天也要加油",
+          saveNote: "请勿保存或公开伤害他人的内容、<br />宗教或政治主张、支持恐怖主义的<br />内容或个人信息。",
+          doSave: "保存",
+          shareTitle: "分享前确认",
+          shareIntro: "请确认这件作品<br />不包含以下内容。",
+          shareLi1: "伤害他人的内容或骚扰",
+          shareLi2: "宗教或政治主张",
+          shareLi3: "支持恐怖主义或犯罪的内容",
+          shareLi4: "个人信息（姓名、地址、联系方式等）",
+          shareConfirm: "没有问题，分享",
+          confirmOk: "执行", confirmDefault: "确认",
+          toastFit: "已显示全图", toastShake: "已摇罐补充",
+          toastFuelEmpty: "罐子空了。请按“摇一摇罐子”补充", toastFuelOut: "罐子用完了",
+          toastNeedText: "请先输入一句话", toastCleared: "已全部清除",
+          toastSaved: "已保存到画廊",
+          toastQuota: "存储空间已满。请删除旧作品或导出为文件",
+          toastDeleted: "已删除", toastPng: "已导出 PNG", toastFile: "已导出交换文件",
+          toastShareFallback: "此环境无法分享，已改为导出交换文件",
+          toastImported: "已加入画廊",
+          toastImportFull: "存储空间已满，无法导入",
+          toastImportDup: "画廊中已有相同的作品",
+          toastBadFile: "无法读取交换文件",
+          toastNoData: "文件中没有作品数据",
+          toastBadImage: "无法加载图片",
+          toastOpenFail: "无法打开作品",
+          toastOpened: "已打开《{t}》，可以继续画",
+          confirmClearTitle: "要全部清除吗？",
+          confirmClearText: "将清除墙上的全部涂鸦。可以用“撤销”恢复一次。",
+          confirmDelTitle: "要删除这件作品吗？",
+          confirmDelText: "将从画廊删除《{t}》。已导出的文件不受影响。",
+          gOpen: "在墙上打开", gShare: "分享", gFile: "交换文件", gPng: "PNG", gDel: "删除",
+          wallMeta: "墙壁：", untitled: "无题", importedWork: "导入的作品",
+          settingsBtn: "设置", settingsTitle: "设置",
+          designLabel: "设计",
+          designLightName: "设计1", designLightDesc: "明亮圆润的<br />轻量版设计。",
+          designClassicName: "设计2", designClassicDesc: "第一版的黑色底<br />霓虹街头风。",
+          settingsNote: "设计和语言的选择<br />会保存在这个浏览器中。",
+          layoutLabel: "布局", layout1Short: "布局1", layout2Short: "布局2",
+          layout1Name: "布局1", layout1Desc: "现在的布局。<br />工具排列在画布下方。",
+          layout2Name: "布局2（绘画工具风）", layout2Desc: "左侧是工具，中间是画布，<br />右侧是颜色和图层。",
+          layoutNote: "也可以用绘画画面上方的<br />按钮切换布局。<br />所选布局会保存在这个浏览器中。",
+          toastLayout: "已切换布局",
+          toastDesign: "已切换设计",
+          fxLabel: "效果",
+          dripLabel: "滴落（流挂）效果", canHoldLabel: "手持喷漆罐效果",
+          fxNote: "在同一位置长时间喷涂，颜料会滴落下来。<br />开启手持效果后，绘画位置会显示喷漆罐。",
+          fxOn: "开", fxOff: "关",
+          canSection: "喷漆罐与上色",
+          autoRefillLabel: "自动补充（空了自动补充）",
+          densityLabel: "上色程度",
+          dripRateLabel: "滴落率",
+          dripRateNote: "在滴落效果开启时生效。<br />设为 0% 时不会滴落。<br />数值越大，短时间喷涂也会滴落。",
+          glitterLabel: "亮粉颜色（闪闪发光）",
+          glitterNote: "喷出带有闪亮亮粉的效果",
+          glitter_gold: "亮粉金", glitter_silver: "亮粉银", glitter_pink: "亮粉粉", glitter_aqua: "亮粉水蓝", glitter_violet: "亮粉紫", glitter_green: "亮粉绿",
+          layerLabel: "图层", layer1: "图层1", layer2: "图层2",
+          opacityLabel: "透明度", layerShown: "显示中", layerHidden: "已隐藏", layerClear: "清除",
+          layerNote: "请选择要绘制的图层。<br />图层2会叠在图层1上面。<br />每个图层都可以单独调整透明度和显示／隐藏。",
+          toastLayerCleared: "已清除图层", toastLayerHidden: "隐藏的图层无法绘制，请先恢复显示",
+          canSettingsNote: "喷漆罐容量已增加。<br />开启自动补充后，用完时<br />会自动摇罐补充。<br />上色程度会改变颗粒数量和浓度。",
+          toastAutoRefill: "罐子用完了，已自动补充",
+          zoomCtl: "缩放", zoomLockDo: "锁定", zoomLockUndo: "已锁定（点按解锁）",
+          zoomHide: "隐藏", zoomShow: "显示缩放操作",
+          toastZoomLocked: "已锁定缩放", toastZoomUnlocked: "已解除缩放锁定",
+          toastZoomIsLocked: "缩放已锁定",
+          drawerTitle: "操作菜单", drawerAria: "打开操作菜单",
+          tplLabel: "模板（范例）",
+          tpl_star: "星星", tpl_heart: "爱心", tpl_cat: "猫", tpl_house: "房子",
+          tpl_rocket: "火箭", tpl_fish: "鱼", tpl_crown: "皇冠", tpl_smile: "笑脸",
+          tpl_thanks: "谢谢", tpl_hello: "问候",
+          tplGuide: "草稿",
+          tplShow: "显示中", tplHide: "隐藏",
+          tplClear: "清除草稿",
+          tplNote: "墙上会出现淡淡的草稿。<br />可以描线，也可以像填色一样喷满里面。<br />草稿不会进入保存和 PNG。",
+          toastTplSet: "已放好草稿，描一描或填色吧",
+          toastTplCleared: "已清除草稿",
+          phraseLabel: "一句话范例：",
+          phrases: ["谢谢你", "加油！", "恭喜你", "我喜欢你", "辛苦了", "HELLO!"],
+          tplThanksWord: "谢谢", tplHelloWord: "你好"
+        },
+        ru: {
+          appTitle: "Одно граффити, одно послание",
+          appTitleHtml: "Одно граффити,<br />одно послание",
+          tagline: "Один баллончик — и целая стена свободы.<br />Оставь одно послание, которое хочешь сказать.",
+          toMenu: "В меню", termsRead: "Читать условия", termsBtn: "Условия использования",
+          cautionNoteStrong: "Перед игрой: ",
+          cautionNote: "Не рисуйте то, что ранит других,<br />религиозные или политические лозунги<br />и контент, поддерживающий терроризм.<br />Рисовать на настоящих стенах и имуществе —<br />преступление; наслаждайтесь только внутри игры.",
+          credit: "Автор идеи: hb24a065-ui / Создано вместе с ИИ",
+          footerApp: "Одно граффити, одно послание — публичная лёгкая версия",
+          langLabel: "Язык",
+          menu: "Меню", toTitle: "К названию", backMenu: "← Меню",
+          cardDraw: "Рисовать", cardDrawDesc: "Выберите стену и свободно рисуйте спреем.<br />Можно увеличить, чтобы проработать детали.<br />Можно рисовать по шаблону.",
+          cardExchange: "Обмен и публикация", cardExchangeDesc: "Экспортируйте работу файлом или картинкой,<br />чтобы передать друзьям.<br />Можно импортировать полученные работы.",
+          cardGallery: "Галерея", cardGalleryDesc: "Список сохранённых работ.<br />Можно пересмотреть или открыть<br />на стене и продолжить.",
+          cautionBtn: "Перед игрой",
+          draw: "Рисовать", pngSave: "Сохранить PNG", saveWork: "Сохранить работу",
+          cautionBanner: "Не рисуйте то, что ранит других,<br />религиозные или политические лозунги<br />и контент, поддерживающий терроризм.<br />Граффити на настоящих стенах — преступление; только в игре.",
+          zoomFit: "Всё", zoomInAria: "Увеличить", zoomOutAria: "Уменьшить",
+          mode: "Режим", mSpray: "Спрей", mText: "Трафарет-текст", mShape: "Трафарет-фигура", mMove: "Сдвиг",
+          wall: "Стена", wall_concrete: "Бетон", wall_brick: "Кирпич", wall_shutter: "Роллеты", wall_white: "Белая", wall_blackboard: "Доска",
+          stencilTextPh: "Одно послание (напр.: Спасибо)", textSize: "Размер текста", shapeSize: "Размер фигуры",
+          stencilHint: "Нажмите на стену, чтобы нанести",
+          color: "Цвет", customColor: "Свой цвет",
+          cap: "Насадка", capSkinny: "Тонкая", capStandard: "Стандарт", capFat: "Толстая", capWide: "Широкая",
+          size: "Толщина", can: "Баллончик", fuelLeft: "Осталось", shake: "Встряхнуть",
+          undo: "← Назад", redo: "Вперёд →", undoShort: "Назад", redoShort: "Вперёд", clear: "Стереть всё", toExchange: "К обмену",
+          exchange: "Обмен и публикация",
+          exNowTitle: "Передать текущую работу",
+          exNowDesc: "Отправьте файл обмена (.graffiti.json) —<br />другой человек сможет открыть его в этой игре,<br />посмотреть и продолжить рисовать.<br />PNG — только для просмотра.<br />Перед отправкой появится экран подтверждения.",
+          exThumbAlt: "Предпросмотр текущей работы",
+          shareFile: "Поделиться / экспорт файла обмена", sharePng: "Поделиться / экспорт PNG", openInDraw: "Открыть в редакторе",
+          exImportTitle: "Импорт полученной работы",
+          exImportDesc: "Выберите файл обмена (.graffiti.json)<br />или PNG от друга, чтобы добавить<br />работу в галерею.<br />Не открывайте файлы от незнакомых людей.",
+          importBtn: "Выбрать файл",
+          exRuleTitle: "Правила публикации",
+          exRuleDesc: "Публикации в соцсетях, стримы и видео<br />разрешены.<br />Но не публикуйте работы, которые ранят других,<br />религиозные или политические лозунги<br />и контент, поддерживающий терроризм.<br />Подробнее — в условиях.",
+          gallery: "Галерея (мои граффити)", newDraw: "Новая работа",
+          galleryNote: "Сохранённые работы остаются в этом браузере.<br />Важные работы также экспортируйте<br />файлом обмена или PNG.",
+          emptyGallery: "Сохранённых работ пока нет.<br />Нарисуйте в разделе «Рисовать» и нажмите «Сохранить работу».",
+          cautionTitle: "Перед игрой",
+          cautionIntro: "Эта игра — только для граффити<br />на стенах внутри игры.<br />Чтобы всем было приятно играть,<br />соблюдайте правила.",
+          cautionLi1: "Не рисуйте то, что ранит других, и не рисуйте травлю",
+          cautionLi2: "Не рисуйте религиозные или политические лозунги",
+          cautionLi3: "Не рисуйте контент, поддерживающий терроризм или преступления",
+          cautionLi4: "Граффити на настоящих стенах, зданиях и имуществе — преступление. Никогда так не делайте",
+          cautionLi5: "Не рисуйте личные данные (имена, адреса, телефоны)",
+          cautionOutro: "То же относится к публикации и обмену работами.<br />Не публикуйте работы, нарушающие правила.",
+          cautionOk: "Буду соблюдать правила",
+          termsTitle: "Условия использования (кратко)",
+          t1h: "1. Об этой игре",
+          t1b: "«Одно граффити, одно послание» — игра<br />о свободном рисовании спреем на стенах<br />внутри игры.<br />Права на замысел и идею принадлежат<br />автору идеи hb24a065-ui.<br />Работа создана совместно с ИИ.",
+          t2h: "2. Стримы и видео",
+          t2b: "Видео геймплея, стримы и скриншоты<br />этой игры можно публиковать свободно.<br />Будем благодарны, если укажете название<br />«Одно граффити, одно послание»<br />и автора идеи hb24a065-ui.",
+          t3h: "3. Запрещено",
+          t3li1: "Получать, анализировать или изменять код игры, а также повторно использовать и распространять его",
+          t3li2: "Использовать в политических целях и акциях",
+          t3li3: "Использовать для терроризма или преступлений, либо в их поддержку",
+          t3li4: "Оскорблять религии или использовать для религиозных лозунгов",
+          t3li5: "Рисовать или публиковать контент, который ранит других, дискриминационный контент или личные данные",
+          t3li6: "Рисовать на настоящих стенах, зданиях и имуществе (игра не поощряет настоящие граффити)",
+          t4h: "4. О сохранении работ",
+          t4b: "В публичной лёгкой версии работы<br />хранятся в вашем браузере.<br />Если вы очистите данные браузера, работы<br />тоже удалятся, поэтому важные работы<br />экспортируйте файлом обмена или PNG.<br />Ответственность за содержание работы<br />несёт её автор.",
+          t5h: "5. Отказ от ответственности",
+          t5b: "Игра может быть изменена или снята<br />с публикации без уведомления.<br />Автор идеи не несёт ответственности<br />за проблемы, возникшие при использовании.",
+          close: "Закрыть", cancel: "Отмена",
+          saveTitle: "Сохранить работу", saveNameLabel: "Название", saveNamePh: "Напр.: Стена после школы",
+          saveMsgLabel: "Одно послание", saveMsgPh: "Напр.: Завтра тоже постараемся",
+          saveNote: "Не сохраняйте и не публикуйте контент,<br />который ранит других, религиозные или<br />политические лозунги, контент в поддержку<br />терроризма и личные данные.",
+          doSave: "Сохранить",
+          shareTitle: "Проверка перед отправкой",
+          shareIntro: "Убедитесь, что в работе нет<br />ничего из перечисленного.",
+          shareLi1: "Контент, который ранит других, или травля",
+          shareLi2: "Религиозные или политические лозунги",
+          shareLi3: "Контент в поддержку терроризма или преступлений",
+          shareLi4: "Личные данные (имена, адреса, контакты)",
+          shareConfirm: "Всё в порядке — отправить",
+          confirmOk: "Выполнить", confirmDefault: "Подтверждение",
+          toastFit: "Показана вся стена", toastShake: "Баллончик встряхнут и заправлен",
+          toastFuelEmpty: "Баллончик пуст. Нажмите «Встряхнуть»", toastFuelOut: "Краска закончилась",
+          toastNeedText: "Сначала введите послание", toastCleared: "Всё стёрто",
+          toastSaved: "Сохранено в галерею",
+          toastQuota: "Хранилище заполнено. Удалите старые работы или экспортируйте их",
+          toastDeleted: "Удалено", toastPng: "PNG экспортирован", toastFile: "Файл обмена экспортирован",
+          toastShareFallback: "Отправка недоступна, поэтому экспортирован файл обмена",
+          toastImported: "Добавлено в галерею",
+          toastImportFull: "Хранилище заполнено — импорт невозможен",
+          toastImportDup: "Эта работа уже есть в галерее",
+          toastBadFile: "Не удалось прочитать файл обмена",
+          toastNoData: "В файле нет данных работы",
+          toastBadImage: "Не удалось загрузить изображение",
+          toastOpenFail: "Не удалось открыть работу",
+          toastOpened: "Открыто: «{t}». Можно продолжать",
+          confirmClearTitle: "Стереть всё?",
+          confirmClearText: "Сотрёт все граффити на стене. Один раз можно отменить кнопкой «Назад».",
+          confirmDelTitle: "Удалить работу?",
+          confirmDelText: "Удаляет «{t}» из галереи. Экспортированные файлы не затрагиваются.",
+          gOpen: "На стену", gShare: "Поделиться", gFile: "Файл обмена", gPng: "PNG", gDel: "Удалить",
+          wallMeta: "Стена: ", untitled: "Без названия", importedWork: "Импортированная работа",
+          settingsBtn: "Настройки", settingsTitle: "Настройки",
+          designLabel: "Дизайн",
+          designLightName: "Дизайн 1", designLightDesc: "Светлый, округлый дизайн<br />лёгкой версии.",
+          designClassicName: "Дизайн 2", designClassicDesc: "Тёмный неоновый<br />уличный стиль первой версии.",
+          settingsNote: "Выбор дизайна и языка<br />запоминается в этом браузере.",
+          layoutLabel: "Расположение", layout1Short: "Вид 1", layout2Short: "Вид 2",
+          layout1Name: "Вид 1", layout1Desc: "Текущее расположение.<br />Инструменты находятся под холстом.",
+          layout2Name: "Вид 2 (как в редакторе)", layout2Desc: "Инструменты слева, холст по центру,<br />цвета и слои справа.",
+          layoutNote: "Расположение можно переключать и<br />кнопками вверху экрана рисования.<br />Выбор запоминается в этом браузере.",
+          toastLayout: "Расположение изменено",
+          toastDesign: "Дизайн переключён",
+          fxLabel: "Эффекты",
+          dripLabel: "Потёки краски", canHoldLabel: "Рука с баллончиком",
+          fxNote: "Если долго распылять в одном месте, краска потечёт вниз.<br />Если эффект включён, у точки рисования виден баллончик.",
+          fxOn: "ВКЛ", fxOff: "ВЫКЛ",
+          canSection: "Баллончик и плотность",
+          autoRefillLabel: "Автозаправка (заправлять при пустом)",
+          densityLabel: "Плотность цвета",
+          dripRateLabel: "Частота потёков",
+          dripRateNote: "Работает, когда потёки включены.<br />При 0% потёков не будет.<br />Чем выше значение, тем легче краска течёт.",
+          glitterLabel: "Цвета с блёстками",
+          glitterNote: "Распыляет краску с блестящими блёстками",
+          glitter_gold: "Золотые блёстки", glitter_silver: "Серебряные блёстки", glitter_pink: "Розовые блёстки", glitter_aqua: "Голубые блёстки", glitter_violet: "Фиолетовые блёстки", glitter_green: "Зелёные блёстки",
+          layerLabel: "Слои", layer1: "Слой 1", layer2: "Слой 2",
+          opacityLabel: "Прозрачность", layerShown: "Показан", layerHidden: "Скрыт", layerClear: "Очистить",
+          layerNote: "Выберите слой для рисования.<br />Слой 2 находится поверх слоя 1.<br />Прозрачность и видимость настраиваются для каждого слоя.",
+          toastLayerCleared: "Слой очищен", toastLayerHidden: "На скрытом слое рисовать нельзя. Сначала покажите его",
+          canSettingsNote: "Объём баллончика увеличен.<br />При включённой автозаправке баллончик<br />заправляется автоматически.<br />Плотность меняет число частиц и непрозрачность.",
+          toastAutoRefill: "Баллончик пуст — выполнена автозаправка",
+          zoomCtl: "Масштаб", zoomLockDo: "Зафиксировать", zoomLockUndo: "Зафиксировано (нажмите, чтобы снять)",
+          zoomHide: "Скрыть", zoomShow: "Показать масштаб",
+          toastZoomLocked: "Масштаб зафиксирован", toastZoomUnlocked: "Фиксация масштаба снята",
+          toastZoomIsLocked: "Масштаб зафиксирован",
+          drawerTitle: "Меню действий", drawerAria: "Открыть меню действий",
+          tplLabel: "Шаблоны (подсказки)",
+          tpl_star: "Звезда", tpl_heart: "Сердце", tpl_cat: "Кот", tpl_house: "Домик",
+          tpl_rocket: "Ракета", tpl_fish: "Рыба", tpl_crown: "Корона", tpl_smile: "Смайл",
+          tpl_thanks: "Спасибо", tpl_hello: "Приветствие",
+          tplGuide: "Подложка",
+          tplShow: "Показана", tplHide: "Скрыть",
+          tplClear: "Убрать подложку",
+          tplNote: "На стене появится бледный контур.<br />Обведите линии или закрасьте внутри, как раскраску.<br />Контур не входит в сохранения и PNG.",
+          toastTplSet: "Контур готов — обведите или раскрасьте",
+          toastTplCleared: "Контур убран",
+          phraseLabel: "Идеи посланий:",
+          phrases: ["Спасибо", "У тебя получится!", "Поздравляю!", "Люблю тебя", "Молодец", "HELLO!"],
+          tplThanksWord: "СПАСИБО", tplHelloWord: "ПРИВЕТ"
+        }
+      };
+      var LANG_LOCALES = { ja: "ja-JP", en: "en-US", zh: "zh-CN", ru: "ru-RU" };
+      var WALL_KEYS = ["concrete", "brick", "shutter", "white", "blackboard"];
+
+      var W = 1280, H = 800;
+      var FUEL_MAX = 450;
+      var LS_KEY = "wgm_light_works_v1";
+      var LS_NOTICE = "wgm_light_notice_seen_v1";
+      var LS_LANG = "wgm_light_lang_v1";
+      var LS_THEME = "wgm_light_theme_v1";
+      var LS_LAYOUT = "wgm_light_layout_v1";
+      var LS_FX = "wgm_light_fx_v1";
+
+      var $ = function (id) { return document.getElementById(id); };
+      var wallCanvas = $("wall-canvas"), guideCanvas = $("guide-canvas");
+      var layer1Canvas = $("layer1-canvas"), layer2Canvas = $("layer2-canvas");
+      /* 描画イベントを受ける最前面キャンバス（レイヤー2）と、互換用の別名 */
+      var paintCanvas = layer2Canvas;
+      var wctx = wallCanvas.getContext("2d"), gctx = guideCanvas.getContext("2d");
+      var l1ctx = layer1Canvas.getContext("2d"), l2ctx = layer2Canvas.getContext("2d");
+      var pctx = l1ctx;
+      function layerCtx(n) { return n === 2 ? l2ctx : l1ctx; }
+      function layerCanvas(n) { return n === 2 ? layer2Canvas : layer1Canvas; }
+      function activeCtx() { return layerCtx(state.activeLayer); }
+      var stageWrap = $("stage-wrap"), stage = $("stage");
+
+      /* ---------------- state ---------------- */
+      var state = {
+        screen: "title",
+        lang: "ja",
+        color: "#e83e77",
+        cap: "standard",
+        size: 22,
+        wall: "concrete",
+        mode: "spray",
+        shape: "star",
+        fuel: FUEL_MAX,
+        autoRefill: false,
+        density: 1,
+        dripRate: 1,
+        glitter: null,
+        activeLayer: 1,
+        layers: { 1: { opacity: 1, visible: true }, 2: { opacity: 1, visible: true } },
+        spraying: false,
+        zoom: 1, tx: 0, ty: 0,
+        currentId: null,
+        theme: "light",
+        layout: "standard",
+        tpl: null,
+        tplVisible: true,
+        zoomLocked: false,
+        fx: { drip: true, can: true }
+      };
+      function t(key) {
+        var d = I18N[state.lang] || I18N.ja;
+        return d[key] !== undefined ? d[key] : (I18N.ja[key] || key);
+      }
+      function wallName(key) { return t("wall_" + key); }
+
+      /* ---------------- language ---------------- */
+      function applyLang(lang, rerender) {
+        if (!I18N[lang]) lang = "ja";
+        state.lang = lang;
+        document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
+        try { localStorage.setItem(LS_LANG, lang); } catch (e) {}
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var v = t(el.getAttribute("data-i18n"));
+          if (v !== undefined) el.textContent = v;
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
+          var v = t(el.getAttribute("data-i18n-html"));
+          if (v !== undefined) el.innerHTML = v;
+        });
+        document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+          var v = t(el.getAttribute("data-i18n-ph"));
+          if (v !== undefined) el.setAttribute("placeholder", v);
+        });
+        document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+          var v = t(el.getAttribute("data-i18n-aria"));
+          if (v !== undefined) el.setAttribute("aria-label", v);
+        });
+        document.querySelectorAll("[data-lang-select]").forEach(function (s) { s.value = lang; });
+        renderPhrases();
+        syncTplToggle();
+        if (typeof syncLayerUI === "function") syncLayerUI();
+        if (typeof syncGlitterUI === "function") syncGlitterUI();
+        syncDesignCards();
+        if (typeof syncLayoutUI === "function") syncLayoutUI();
+        syncFxUI();
+        syncCanUI();
+        syncZoomLockUI();
+        if (state.tpl) drawTemplate(state.tpl);
+        if (rerender) { renderGallery(); }
+      }
+      document.querySelectorAll("[data-lang-select]").forEach(function (s) {
+        s.addEventListener("change", function () { applyLang(s.value, true); });
+      });
+
+      var CAPS = {
+        skinny:   { r: 0.45, dots: 40, alpha: 0.30, spread: 0.55 },
+        standard: { r: 1.0,  dots: 68, alpha: 0.22, spread: 0.8 },
+        fat:      { r: 1.7,  dots: 100, alpha: 0.18, spread: 0.9 },
+        wide:     { r: 2.6,  dots: 130, alpha: 0.13, spread: 1.0 }
+      };
+      var COLORS = ["#ffffff","#1c1d20","#e83e77","#ff5722","#e8b400","#7ac74f","#1f9d63","#22c3e6","#2067d6","#7a3fd1","#ff8fb2","#8d5a2b","#9aa0a6","#ffd21f"];
+      var GLITTERS = [
+        { id: "gold", base: "#c99700", deep: "#8a6500", sparkle: "#fff2a8", css: "linear-gradient(135deg,#8a6500,#ffd94d 45%,#fff2a8 60%,#c99700)" },
+        { id: "silver", base: "#9aa3ad", deep: "#6e767f", sparkle: "#ffffff", css: "linear-gradient(135deg,#6e767f,#dfe5ea 45%,#ffffff 60%,#9aa3ad)" },
+        { id: "pink", base: "#e83e77", deep: "#b01e52", sparkle: "#ffd3e4", css: "linear-gradient(135deg,#b01e52,#ff7aa8 45%,#ffd3e4 60%,#e83e77)" },
+        { id: "aqua", base: "#1599b8", deep: "#0b6a82", sparkle: "#c9f6ff", css: "linear-gradient(135deg,#0b6a82,#3fd2f2 45%,#c9f6ff 60%,#1599b8)" },
+        { id: "violet", base: "#7a3fd1", deep: "#52239a", sparkle: "#e6d4ff", css: "linear-gradient(135deg,#52239a,#a678f0 45%,#e6d4ff 60%,#7a3fd1)" },
+        { id: "green", base: "#2fae5f", deep: "#1c7a3e", sparkle: "#d2ffd9", css: "linear-gradient(135deg,#1c7a3e,#5fe08c 45%,#d2ffd9 60%,#2fae5f)" }
+      ];
+      function currentRgb() {
+        if (state.glitter) return hexToRgb(state.glitter.base);
+        return hexToRgb(state.color);
+      }
+      function drawSparkles(ctx, x, y, radius, glit, count) {
+        var spark = hexToRgb(glit.sparkle), deep = hexToRgb(glit.deep);
+        for (var i = 0; i < count; i++) {
+          var a = Math.random() * Math.PI * 2;
+          var d = Math.pow(Math.random(), 0.6) * radius;
+          var px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+          var useSpark = Math.random() < 0.62;
+          var c = useSpark ? spark : deep;
+          var al = 0.55 + Math.random() * 0.45;
+          ctx.fillStyle = "rgba(" + c.r + "," + c.g + "," + c.b + "," + al + ")";
+          ctx.beginPath(); ctx.arc(px, py, 0.7 + Math.random() * 1.5, 0, 7); ctx.fill();
+          /* たまに十字のきらめき */
+          if (Math.random() < 0.14) {
+            var s = 3 + Math.random() * 4;
+            ctx.strokeStyle = "rgba(" + spark.r + "," + spark.g + "," + spark.b + ",0.9)";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(px - s, py); ctx.lineTo(px + s, py);
+            ctx.moveTo(px, py - s); ctx.lineTo(px, py + s);
+            ctx.stroke();
+          }
+        }
+      }
+
+      /* ---------------- toast ---------------- */
+      var toastTimer = null;
+      function toast(msg) {
+        var el = $("toast"); el.textContent = msg; el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      /* ---------------- modals ---------------- */
+      function openModal(id) { $(id).classList.add("open"); }
+      function closeModal(id) { $(id).classList.remove("open"); }
+      document.querySelectorAll("[data-close-modal]").forEach(function (b) {
+        b.addEventListener("click", function () { closeModal(b.getAttribute("data-close-modal")); });
+      });
+      document.querySelectorAll("[data-open-terms]").forEach(function (b) {
+        b.addEventListener("click", function () { openModal("modal-terms"); });
+      });
+      var confirmCb = null;
+      function askConfirm(title, text, cb) {
+        $("confirm-title").textContent = title || t("confirmDefault");
+        $("confirm-text").textContent = text;
+        confirmCb = cb;
+        openModal("modal-confirm");
+      }
+      $("btn-confirm-ok").addEventListener("click", function () {
+        closeModal("modal-confirm");
+        if (confirmCb) { var cb = confirmCb; confirmCb = null; cb(); }
+      });
+
+      /* ---------------- navigation ---------------- */
+      function showScreen(name) {
+        state.screen = name;
+        document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+        var target = $("screen-" + name);
+        /* restart the enter animation on every visit */
+        target.classList.remove("active");
+        void target.offsetWidth;
+        target.classList.add("active");
+        window.scrollTo(0, 0);
+        if (name === "draw") { requestAnimationFrame(function () { fitZoom(false); }); }
+        if (name === "gallery") { renderGallery(); }
+        if (name === "exchange") { refreshExchangeThumb(); }
+        if (name === "menu") { updateCounts(); }
+      }
+      document.querySelectorAll("[data-nav]").forEach(function (b) {
+        b.addEventListener("click", function () { showScreen(b.getAttribute("data-nav")); });
+      });
+      var pendingAfterCaution = null;
+      $("btn-to-menu").addEventListener("click", function () {
+        var seen = false;
+        try { seen = !!localStorage.getItem(LS_NOTICE); } catch (e) {}
+        if (!seen) { pendingAfterCaution = "menu"; openModal("modal-caution"); }
+        else { showScreen("menu"); }
+      });
+      $("btn-caution-ok").addEventListener("click", function () {
+        try { localStorage.setItem(LS_NOTICE, "1"); } catch (e) {}
+        closeModal("modal-caution");
+        if (pendingAfterCaution) { showScreen(pendingAfterCaution); pendingAfterCaution = null; }
+      });
+      $("btn-menu-caution").addEventListener("click", function () { pendingAfterCaution = null; openModal("modal-caution"); });
+      $("btn-open-exchange").addEventListener("click", function () { showScreen("exchange"); });
+
+      /* ---------------- walls ---------------- */
+      function rnd(seedObj) { seedObj.s = (seedObj.s * 16807) % 2147483647; return (seedObj.s - 1) / 2147483646; }
+      function paintWall(c, type) {
+        var seed = { s: 1234567 };
+        c.clearRect(0, 0, W, H);
+        if (type === "concrete") {
+          c.fillStyle = "#a3a29c"; c.fillRect(0, 0, W, H);
+          for (var i = 0; i < 9000; i++) {
+            var g = 140 + Math.floor(rnd(seed) * 60);
+            c.fillStyle = "rgba(" + g + "," + g + "," + (g - 4) + "," + (0.12 + rnd(seed) * 0.2) + ")";
+            c.fillRect(rnd(seed) * W, rnd(seed) * H, 2 + rnd(seed) * 3, 2 + rnd(seed) * 3);
+          }
+          for (var j = 0; j < 14; j++) {
+            c.fillStyle = "rgba(90,88,80," + (0.04 + rnd(seed) * 0.06) + ")";
+            c.beginPath(); c.ellipse(rnd(seed) * W, rnd(seed) * H, 60 + rnd(seed) * 160, 30 + rnd(seed) * 90, rnd(seed) * 3, 0, 7); c.fill();
+          }
+          c.strokeStyle = "rgba(70,70,66,0.35)"; c.lineWidth = 3;
+          c.beginPath(); c.moveTo(0, H * 0.52); c.lineTo(W, H * 0.52); c.stroke();
+        } else if (type === "brick") {
+          c.fillStyle = "#cbb9a6"; c.fillRect(0, 0, W, H);
+          var bh = 54, bw = 150;
+          for (var row = 0; row * bh < H + bh; row++) {
+            var off = (row % 2) * (bw / 2);
+            for (var col = -1; col * bw < W + bw; col++) {
+              var hue = 12 + rnd(seed) * 10, li = 38 + rnd(seed) * 12;
+              c.fillStyle = "hsl(" + hue + ",52%," + li + "%)";
+              c.fillRect(col * bw + off + 4, row * bh + 4, bw - 8, bh - 8);
+              c.fillStyle = "rgba(255,255,255,0.08)";
+              c.fillRect(col * bw + off + 4, row * bh + 4, bw - 8, 7);
+            }
+          }
+          for (var n = 0; n < 5000; n++) {
+            c.fillStyle = "rgba(60,30,20," + (rnd(seed) * 0.13) + ")";
+            c.fillRect(rnd(seed) * W, rnd(seed) * H, 2, 2);
+          }
+        } else if (type === "shutter") {
+          var grad = c.createLinearGradient(0, 0, 0, 46);
+          grad.addColorStop(0, "#c9ccd1"); grad.addColorStop(0.45, "#9fa4ab"); grad.addColorStop(0.55, "#878d94"); grad.addColorStop(1, "#b4b8be");
+          for (var y = 0; y < H; y += 46) { c.fillStyle = grad; c.fillRect(0, y, W, 46); }
+          c.fillStyle = "rgba(40,42,46,0.5)";
+          for (var y2 = 44; y2 < H; y2 += 46) { c.fillRect(0, y2, W, 2.5); }
+          for (var sx = 0; sx < W; sx += 320) { c.fillStyle = "rgba(40,42,46,0.28)"; c.fillRect(sx, 0, 3, H); }
+          for (var m = 0; m < 2600; m++) {
+            c.fillStyle = "rgba(70,60,50," + (rnd(seed) * 0.1) + ")";
+            c.fillRect(rnd(seed) * W, rnd(seed) * H, 2 + rnd(seed) * 4, 1.6);
+          }
+        } else if (type === "white") {
+          c.fillStyle = "#f4f2ec"; c.fillRect(0, 0, W, H);
+          for (var q = 0; q < 3500; q++) {
+            var gg = 225 + Math.floor(rnd(seed) * 25);
+            c.fillStyle = "rgba(" + gg + "," + gg + "," + (gg - 8) + ",0.35)";
+            c.fillRect(rnd(seed) * W, rnd(seed) * H, 2.5, 2.5);
+          }
+        } else if (type === "blackboard") {
+          c.fillStyle = "#2e4a3e"; c.fillRect(0, 0, W, H);
+          for (var b = 0; b < 7000; b++) {
+            var gb = 62 + Math.floor(rnd(seed) * 30);
+            c.fillStyle = "rgba(" + (gb - 18) + "," + gb + "," + (gb - 8) + ",0.28)";
+            c.fillRect(rnd(seed) * W, rnd(seed) * H, 2.4, 2.4);
+          }
+          for (var s2 = 0; s2 < 9; s2++) {
+            c.fillStyle = "rgba(255,255,255," + (0.03 + rnd(seed) * 0.04) + ")";
+            c.beginPath(); c.ellipse(rnd(seed) * W, rnd(seed) * H, 90 + rnd(seed) * 170, 26 + rnd(seed) * 44, 0, 0, 7); c.fill();
+          }
+          c.fillStyle = "#7a5b34"; c.fillRect(0, H - 18, W, 18);
+          c.fillStyle = "rgba(255,255,255,0.85)";
+          c.fillRect(W * 0.62, H - 15, 90, 7); c.fillRect(W * 0.75, H - 15, 60, 7);
+        }
+      }
+      function drawWall(type) {
+        paintWall(wctx, type); state.wall = type;
+        if (state.tpl) drawTemplate(state.tpl);
+      }
+      $("wall-row").querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          $("wall-row").querySelectorAll("button").forEach(function (x) { x.classList.remove("selected"); });
+          b.classList.add("selected");
+          drawWall(b.getAttribute("data-wall"));
+        });
+      });
+      function setWallUI(type) {
+        $("wall-row").querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("selected", x.getAttribute("data-wall") === type);
+        });
+        drawWall(type);
+      }
+
+      /* ---------------- zoom / pan ---------------- */
+      function applyTransform() {
+        stage.style.transform = "translate(" + state.tx + "px," + state.ty + "px) scale(" + state.zoom + ")";
+        $("zoom-label").textContent = Math.round(state.zoom * 100) + "%";
+        stage.classList.toggle("move-mode", state.mode === "move");
+      }
+      function fitZoom(announce) {
+        if (state.zoomLocked) { if (announce) toast(t("toastZoomIsLocked")); return; }
+        var r = stageWrap.getBoundingClientRect();
+        var z = Math.min(r.width / W, r.height / H);
+        state.zoom = z;
+        state.tx = (r.width - W * z) / 2;
+        state.ty = (r.height - H * z) / 2;
+        applyTransform();
+        if (announce) toast(t("toastFit"));
+      }
+      function zoomAt(cx, cy, factor) {
+        if (state.zoomLocked) return;
+        var r = stageWrap.getBoundingClientRect();
+        var px = cx - r.left, py = cy - r.top;
+        var nz = Math.min(4, Math.max(0.5, state.zoom * factor));
+        var k = nz / state.zoom;
+        state.tx = px - (px - state.tx) * k;
+        state.ty = py - (py - state.ty) * k;
+        state.zoom = nz;
+        applyTransform();
+      }
+      function zoomCenter(factor) {
+        var r = stageWrap.getBoundingClientRect();
+        zoomAt(r.left + r.width / 2, r.top + r.height / 2, factor);
+      }
+      $("zoom-in").addEventListener("click", function () { zoomCenter(1.35); });
+      $("zoom-out").addEventListener("click", function () { zoomCenter(1 / 1.35); });
+      $("zoom-fit").addEventListener("click", function () { fitZoom(true); });
+      stageWrap.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        if (state.zoomLocked) return;
+        zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+      }, { passive: false });
+      /* ズームのロック＆ドックの表示切替 */
+      function syncZoomLockUI() {
+        var on = !!state.zoomLocked;
+        document.querySelectorAll("[data-zoom-lock]").forEach(function (b) {
+          b.textContent = on ? t("zoomLockUndo") : t("zoomLockDo");
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+          b.classList.toggle("locked", on);
+          b.classList.toggle("on", on);
+        });
+        ["zoom-in", "zoom-out", "zoom-fit"].forEach(function (id) {
+          var el = $(id); if (el) el.disabled = on;
+        });
+      }
+      function setZoomLocked(v, announce) {
+        state.zoomLocked = !!v;
+        syncZoomLockUI();
+        if (announce) toast(state.zoomLocked ? t("toastZoomLocked") : t("toastZoomUnlocked"));
+      }
+      document.querySelectorAll("[data-zoom-lock]").forEach(function (b) {
+        b.addEventListener("click", function () { setZoomLocked(!state.zoomLocked, true); });
+      });
+      $("zoom-hide").addEventListener("click", function () {
+        $("zoom-dock").style.display = "none";
+        $("zoom-show").style.display = "";
+      });
+      $("zoom-show").addEventListener("click", function () {
+        $("zoom-dock").style.display = "";
+        $("zoom-show").style.display = "none";
+      });
+
+      /* ---------------- audio ---------------- */
+      var audioCtx = null, sprayGain = null;
+      function ensureAudio() {
+        if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          var len = audioCtx.sampleRate * 1.2;
+          var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          var d = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) { d[i] = Math.random() * 2 - 1; }
+          var src = audioCtx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          var filter = audioCtx.createBiquadFilter();
+          filter.type = "bandpass"; filter.frequency.value = 5200; filter.Q.value = 0.6;
+          sprayGain = audioCtx.createGain(); sprayGain.gain.value = 0;
+          src.connect(filter); filter.connect(sprayGain); sprayGain.connect(audioCtx.destination);
+          src.start();
+        } catch (e) { audioCtx = null; }
+      }
+      function spraySound(on) {
+        if (!audioCtx || !sprayGain) return;
+        var now = audioCtx.currentTime;
+        sprayGain.gain.cancelScheduledValues(now);
+        sprayGain.gain.linearRampToValueAtTime(on ? 0.14 : 0, now + (on ? 0.04 : 0.09));
+      }
+      function rattleSound() {
+        if (!audioCtx) return;
+        for (var i = 0; i < 5; i++) {
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "square"; o.frequency.value = 190 + Math.random() * 90;
+          var now = audioCtx.currentTime + i * 0.11;
+          g.gain.setValueAtTime(0.05, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now); o.stop(now + 0.08);
+        }
+      }
+
+      /* ---------------- fuel ---------------- */
+      function setFuel(v) {
+        state.fuel = Math.max(0, Math.min(FUEL_MAX, v));
+        var pct = Math.round(state.fuel / FUEL_MAX * 100);
+        $("gauge-fill").style.width = pct + "%";
+        $("can-fill").style.height = pct + "%";
+        $("gauge-num").textContent = pct;
+        var nf = $("gauge-fill-near"), nn = $("gauge-num-near");
+        if (nf) { nf.style.width = pct + "%"; nf.classList.toggle("low", pct < 25); }
+        if (nn) nn.textContent = pct;
+        $("gauge-fill").classList.toggle("low", pct < 25);
+      }
+      function shakeCan(isAuto) {
+        ensureAudio(); rattleSound();
+        var box = $("can-box"); if (box) box.classList.add("shaking");
+        if (isAuto) {
+          setFuel(FUEL_MAX);
+          if (box) setTimeout(function () { box.classList.remove("shaking"); }, 650);
+          toast(t("toastAutoRefill"));
+          return;
+        }
+        setTimeout(function () { if (box) box.classList.remove("shaking"); setFuel(FUEL_MAX); toast(t("toastShake")); }, 650);
+      }
+      function tryAutoRefill() {
+        if (!state.autoRefill) return false;
+        shakeCan(true);
+        return true;
+      }
+      $("btn-shake").addEventListener("click", function () { shakeCan(false); });
+      var nearShake = $("btn-shake-near");
+      if (nearShake) nearShake.addEventListener("click", function () { shakeCan(false); });
+      /* ---------------- 缶設定（自動補充／色の付きやすさ） ---------------- */
+      function saveCanPrefs() {
+        try {
+          var cur = {};
+          try { cur = JSON.parse(localStorage.getItem(LS_FX) || "{}") || {}; } catch (e) {}
+          cur.drip = state.fx.drip; cur.can = state.fx.can;
+          cur.autoRefill = state.autoRefill; cur.density = state.density;
+          cur.dripRate = state.dripRate;
+          localStorage.setItem(LS_FX, JSON.stringify(cur));
+        } catch (e) {}
+      }
+      function syncCanUI() {
+        document.querySelectorAll("[data-auto-toggle]").forEach(function (b) {
+          var on = !!state.autoRefill;
+          b.textContent = on ? t("fxOn") : t("fxOff");
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var pctVal = Math.round(state.density * 100);
+        document.querySelectorAll(".density-slider").forEach(function (s) { s.value = pctVal; });
+        document.querySelectorAll(".density-val").forEach(function (el) { el.textContent = pctVal + "%"; });
+        var dripVal = Math.round((state.dripRate || 0) * 100);
+        document.querySelectorAll(".drip-slider").forEach(function (s) { s.value = dripVal; });
+        document.querySelectorAll(".drip-val").forEach(function (el) { el.textContent = dripVal + "%"; });
+      }
+      function setAutoRefill(v) { state.autoRefill = !!v; saveCanPrefs(); syncCanUI(); }
+      function setDensity(pct) {
+        var p = Math.max(50, Math.min(150, parseInt(pct, 10) || 100));
+        state.density = p / 100;
+        saveCanPrefs(); syncCanUI();
+      }
+      function setDripRate(pct) {
+        var p = Math.max(0, Math.min(200, parseInt(pct, 10) || 0));
+        if (String(pct) === "0") p = 0;
+        state.dripRate = p / 100;
+        saveCanPrefs(); syncCanUI();
+      }
+      document.querySelectorAll(".drip-slider").forEach(function (s) {
+        s.addEventListener("input", function () { setDripRate(s.value); });
+      });
+      document.querySelectorAll("[data-auto-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () { setAutoRefill(!state.autoRefill); });
+      });
+      document.querySelectorAll(".density-slider").forEach(function (s) {
+        s.addEventListener("input", function () { setDensity(s.value); });
+      });
+
+      /* ---------------- undo / redo ---------------- */
+      var undoStack = [], redoStack = [];
+      function snapshot() {
+        return JSON.stringify({
+          l1: layer1Canvas.toDataURL("image/png"),
+          l2: layer2Canvas.toDataURL("image/png")
+        });
+      }
+      function pushUndo() {
+        undoStack.push(snapshot());
+        if (undoStack.length > 40) undoStack.shift();
+        redoStack = [];
+        syncUndoBtns();
+      }
+      function restore(dataUrl) {
+        var snap = null;
+        try { snap = JSON.parse(dataUrl); } catch (e) {}
+        if (!snap || (!snap.l1 && !snap.l2)) {
+          /* 旧形式（単一画像）はレイヤー1へ復元 */
+          var img0 = new Image();
+          img0.onload = function () { l1ctx.clearRect(0, 0, W, H); l1ctx.drawImage(img0, 0, 0, W, H); l2ctx.clearRect(0, 0, W, H); };
+          img0.src = dataUrl;
+          return;
+        }
+        [[snap.l1, l1ctx], [snap.l2, l2ctx]].forEach(function (pair) {
+          var ctx = pair[1];
+          ctx.clearRect(0, 0, W, H);
+          if (!pair[0]) return;
+          var img = new Image();
+          img.onload = function () { ctx.clearRect(0, 0, W, H); ctx.drawImage(img, 0, 0, W, H); };
+          img.src = pair[0];
+        });
+      }
+      function syncUndoBtns() {
+        $("btn-undo").disabled = undoStack.length === 0;
+        $("btn-redo").disabled = redoStack.length === 0;
+        var ru = $("rail-undo"), rr = $("rail-redo");
+        if (ru) ru.disabled = undoStack.length === 0;
+        if (rr) rr.disabled = redoStack.length === 0;
+      }
+      $("btn-undo").addEventListener("click", function () {
+        if (!undoStack.length) return;
+        redoStack.push(snapshot());
+        restore(undoStack.pop()); syncUndoBtns();
+      });
+      $("btn-redo").addEventListener("click", function () {
+        if (!redoStack.length) return;
+        undoStack.push(snapshot());
+        restore(redoStack.pop()); syncUndoBtns();
+      });
+      $("btn-clear").addEventListener("click", function () {
+        askConfirm(t("confirmClearTitle"), t("confirmClearText"), function () {
+          pushUndo(); l1ctx.clearRect(0, 0, W, H); l2ctx.clearRect(0, 0, W, H); syncUndoBtns(); toast(t("toastCleared"));
+        });
+      });
+
+      /* ---------------- spray drawing ---------------- */
+      function canvasPos(e) {
+        var r = paintCanvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+      }
+      function hexToRgb(hex) {
+        var n = parseInt(hex.slice(1), 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+      var lastPt = null, dwell = 0, lastDrip = 0;
+      function sprayDot(x, y, radius, rgb, cap) {
+        var ctx = activeCtx();
+        var density = state.density || 1;
+        var dots = Math.max(4, Math.round(cap.dots * density));
+        for (var i = 0; i < dots; i++) {
+          var a = Math.random() * Math.PI * 2;
+          var d = Math.pow(Math.random(), 0.6) * radius;
+          var px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+          var fall = 1 - d / radius;
+          var sz = 0.9 + Math.random() * (1.6 + fall * 2.4);
+          var al = Math.min(0.85, cap.alpha * density * (0.55 + fall * 0.95));
+          ctx.fillStyle = "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + "," + al + ")";
+          ctx.beginPath(); ctx.arc(px, py, sz, 0, 7); ctx.fill();
+        }
+        if (state.glitter) {
+          drawSparkles(ctx, x, y, radius, state.glitter, Math.max(5, Math.round(dots * 0.38)));
+        }
+      }
+      function sprayAt(x, y) {
+        var cap = CAPS[state.cap];
+        var radius = state.size * cap.r * cap.spread * 2;
+        var rgb = currentRgb();
+        if (lastPt) {
+          var dist = Math.hypot(x - lastPt.x, y - lastPt.y);
+          var steps = Math.min(8, Math.max(1, Math.floor(dist / (radius * 0.5))));
+          dwell = dist < 6 ? dwell + 1 : 0;
+          for (var s = 1; s < steps; s++) {
+            sprayDot(lastPt.x + (x - lastPt.x) * s / steps, lastPt.y + (y - lastPt.y) * s / steps, radius, rgb, cap);
+          }
+        }
+        sprayDot(x, y, radius, rgb, cap);
+        /* タレ（垂れ）：設定ON＋タレる率に応じて、同じ場所に吹くほど垂れる */
+        var now = Date.now();
+        var dripRate = state.dripRate == null ? 1 : state.dripRate;
+        var dripNeed = Math.max(0, Math.round(3 - dripRate * 1.5));
+        var dripInterval = Math.max(110, Math.round(360 / Math.max(0.25, dripRate)));
+        var dripChance = Math.min(1, 0.85 * dripRate);
+        if (state.fx.drip && dripRate > 0 && dwell > dripNeed && now - lastDrip > dripInterval && Math.random() < dripChance) {
+          lastDrip = now;
+          var ctx = activeCtx();
+          var dripCount = Math.random() < 0.3 ? 2 : 1;
+          for (var di = 0; di < dripCount; di++) {
+            var dx = x + (Math.random() - 0.5) * radius * 0.7;
+            var len = (30 + Math.random() * 95 + Math.min(60, dwell * 2)) * (0.6 + dripRate * 0.5), wdt = 3 + Math.random() * 3.2;
+            ctx.strokeStyle = "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.66)";
+            ctx.lineWidth = wdt; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(dx, y + radius * 0.25);
+            ctx.lineTo(dx + (Math.random() - 0.5) * 3, y + radius * 0.25 + len); ctx.stroke();
+            ctx.fillStyle = "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.7)";
+            ctx.beginPath(); ctx.arc(dx, y + radius * 0.25 + len, wdt * 0.85, 0, 7); ctx.fill();
+            if (state.glitter) drawSparkles(ctx, dx, y + radius * 0.25 + len * 0.5, wdt * 2.2, state.glitter, 5);
+          }
+        }
+        lastPt = { x: x, y: y };
+      }
+
+      /* ---------------- stencils ---------------- */
+      function stencilStamp(cx, cy, drawFn, wdt, hgt) {
+        var off = document.createElement("canvas");
+        off.width = Math.ceil(wdt); off.height = Math.ceil(hgt);
+        var octx = off.getContext("2d");
+        drawFn(octx, off.width, off.height);
+        var data;
+        try { data = octx.getImageData(0, 0, off.width, off.height).data; } catch (e) { return; }
+        var rgb = currentRgb();
+        var ctx = activeCtx();
+        var density = state.density || 1;
+        var x0 = cx - off.width / 2, y0 = cy - off.height / 2;
+        for (var yy = 0; yy < off.height; yy += 3) {
+          for (var xx = 0; xx < off.width; xx += 3) {
+            var alpha = data[(yy * off.width + xx) * 4 + 3];
+            if (alpha > 110 && Math.random() < Math.min(1, alpha / 255 * 0.94 * density)) {
+              ctx.fillStyle = "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + "," + Math.min(0.95, (0.35 + Math.random() * 0.5) * density) + ")";
+              ctx.beginPath();
+              ctx.arc(x0 + xx + (Math.random() - 0.5) * 3, y0 + yy + (Math.random() - 0.5) * 3, 1 + Math.random() * 2.1, 0, 7);
+              ctx.fill();
+            }
+          }
+        }
+        for (var i = 0; i < 130; i++) {
+          ctx.fillStyle = "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.05)";
+          ctx.beginPath();
+          ctx.arc(x0 + Math.random() * off.width, y0 + Math.random() * off.height, 1 + Math.random() * 2.4, 0, 7);
+          ctx.fill();
+        }
+        if (state.glitter) {
+          drawSparkles(ctx, cx, cy, Math.max(off.width, off.height) * 0.42, state.glitter, 90);
+        }
+      }
+      function stampText(x, y) {
+        var text = $("stencil-text").value.trim();
+        if (!text) { toast(t("toastNeedText")); return; }
+        var size = parseInt($("stencil-size").value, 10);
+        stencilStamp(x, y, function (c, w, h) {
+          c.fillStyle = "#000";
+          c.font = "800 " + size + "px 'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans SC',sans-serif";
+          c.textAlign = "center"; c.textBaseline = "middle";
+          c.fillText(text, w / 2, h / 2);
+        }, Math.max(60, text.length * size * 1.04), size * 1.5);
+      }
+      var SHAPE_GLYPH = { star: "★", heart: "♥", bolt: "⚡", crown: "♛", smile: "☺", note: "♪" };
+      function stampShape(x, y) {
+        var size = parseInt($("shape-size").value, 10);
+        var glyph = SHAPE_GLYPH[state.shape];
+        stencilStamp(x, y, function (c, w, h) {
+          c.fillStyle = "#000";
+          c.font = (size * 0.92) + "px sans-serif";
+          c.textAlign = "center"; c.textBaseline = "middle";
+          c.fillText(glyph, w / 2, h / 2 + size * 0.03);
+        }, size * 1.15, size * 1.15);
+      }
+
+      /* ---------------- pointer handling ---------------- */
+      var pointers = new Map();
+      var pinchStart = null, panStart = null;
+      paintCanvas.addEventListener("pointerdown", function (e) {
+        ensureAudio();
+        try { paintCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 2) {
+          var pts = Array.from(pointers.values());
+          pinchStart = {
+            dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+            zoom: state.zoom, tx: state.tx, ty: state.ty,
+            mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
+          };
+          if (state.spraying) { state.spraying = false; spraySound(false); }
+          return;
+        }
+        var pos = canvasPos(e);
+        if (state.mode !== "move" && state.layers[state.activeLayer] && !state.layers[state.activeLayer].visible) {
+          toast(t("toastLayerHidden"));
+          return;
+        }
+        if (state.mode === "move") {
+          panStart = { cx: e.clientX, cy: e.clientY, tx: state.tx, ty: state.ty };
+          return;
+        }
+        if (state.mode === "text" || state.mode === "shape") {
+          if (state.fuel <= 2 && !tryAutoRefill()) { toast(t("toastFuelEmpty")); return; }
+          if (state.mode === "text" && !$("stencil-text").value.trim()) { toast(t("toastNeedText")); return; }
+          pushUndo();
+          if (state.mode === "text") stampText(pos.x, pos.y); else stampShape(pos.x, pos.y);
+          setFuel(state.fuel - 4);
+          spraySound(true); setTimeout(function () { spraySound(false); }, 160);
+          syncUndoBtns();
+          return;
+        }
+        if (state.fuel <= 0 && !tryAutoRefill()) { toast(t("toastFuelEmpty")); return; }
+        pushUndo(); syncUndoBtns();
+        state.spraying = true; dwell = 0; lastPt = null;
+        sprayAt(pos.x, pos.y);
+        spraySound(true);
+      });
+      paintCanvas.addEventListener("pointermove", function (e) {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinchStart && pointers.size === 2) {
+          if (state.zoomLocked) return;
+          var pts = Array.from(pointers.values());
+          var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          var mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+          var nz = Math.min(4, Math.max(0.5, pinchStart.zoom * (dist / Math.max(20, pinchStart.dist))));
+          var r = stageWrap.getBoundingClientRect();
+          var px = pinchStart.mid.x - r.left, py = pinchStart.mid.y - r.top;
+          var k = nz / pinchStart.zoom;
+          state.tx = px - (px - pinchStart.tx) * k + (mid.x - pinchStart.mid.x);
+          state.ty = py - (py - pinchStart.ty) * k + (mid.y - pinchStart.mid.y);
+          state.zoom = nz;
+          applyTransform();
+          return;
+        }
+        if (panStart) {
+          state.tx = panStart.tx + (e.clientX - panStart.cx);
+          state.ty = panStart.ty + (e.clientY - panStart.cy);
+          applyTransform();
+          return;
+        }
+        if (state.spraying) {
+          if (state.fuel <= 0) {
+            if (tryAutoRefill()) { /* 自動補充できたので描き続ける */ }
+            else { state.spraying = false; spraySound(false); toast(t("toastFuelOut")); return; }
+          }
+          var pos = canvasPos(e);
+          sprayAt(pos.x, pos.y);
+          setFuel(state.fuel - 0.55);
+        }
+      });
+      function endPointer(e) {
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) pinchStart = null;
+        if (pointers.size === 0) {
+          panStart = null;
+          if (state.spraying) { state.spraying = false; spraySound(false); }
+          lastPt = null;
+        }
+      }
+      paintCanvas.addEventListener("pointerup", endPointer);
+      paintCanvas.addEventListener("pointercancel", endPointer);
+
+      /* ---------------- tools UI ---------------- */
+      var swWrap = $("swatches");
+      COLORS.forEach(function (col) {
+        var b = document.createElement("button");
+        b.className = "swatch" + (col === state.color ? " selected" : "");
+        b.style.background = col;
+        b.setAttribute("aria-label", "Color " + col);
+        b.addEventListener("click", function () { setColor(col); });
+        swWrap.appendChild(b);
+      });
+      function setColor(col) {
+        state.color = col;
+        state.glitter = null;
+        syncGlitterUI();
+        var rgb = hexToRgb(col);
+        var target = "rgb(" + rgb.r + "," + rgb.g + "," + rgb.b + ")";
+        swWrap.querySelectorAll(".swatch").forEach(function (s) {
+          s.classList.toggle("selected", s.style.background.replace(/\s/g, "") === target);
+        });
+        $("custom-color").value = col;
+      }
+      $("custom-color").addEventListener("input", function (e) {
+        state.color = e.target.value;
+        state.glitter = null;
+        syncGlitterUI();
+        swWrap.querySelectorAll(".swatch").forEach(function (s) { s.classList.remove("selected"); });
+      });
+      /* ---------------- ラメカラー ---------------- */
+      var glitWrap = $("glitter-swatches");
+      GLITTERS.forEach(function (g) {
+        var b = document.createElement("button");
+        b.className = "glitter-swatch";
+        b.style.background = g.css;
+        b.setAttribute("data-glitter", g.id);
+        b.setAttribute("aria-label", g.id);
+        b.addEventListener("click", function () { setGlitter(g.id); });
+        if (glitWrap) glitWrap.appendChild(b);
+      });
+      function syncGlitterUI() {
+        if (!glitWrap) return;
+        glitWrap.querySelectorAll(".glitter-swatch").forEach(function (s) {
+          var on = !!state.glitter && s.getAttribute("data-glitter") === state.glitter.id;
+          s.classList.toggle("selected", on);
+          var g = GLITTERS.filter(function (x) { return x.id === s.getAttribute("data-glitter"); })[0];
+          if (g) s.setAttribute("aria-label", t("glitter_" + g.id));
+        });
+      }
+      function setGlitter(id) {
+        var g = GLITTERS.filter(function (x) { return x.id === id; })[0];
+        if (!g) return;
+        if (state.glitter && state.glitter.id === id) { state.glitter = null; }
+        else { state.glitter = g; state.color = g.base; }
+        swWrap.querySelectorAll(".swatch").forEach(function (s) { s.classList.remove("selected"); });
+        syncGlitterUI();
+      }
+      /* ---------------- レイヤー ---------------- */
+      function applyLayerStyle() {
+        [1, 2].forEach(function (n) {
+          var c = layerCanvas(n), cfg = state.layers[n];
+          /* 非表示はopacityで表現する（visibility:hiddenだと最前面キャンバスが入力を受け取れなくなるため） */
+          c.style.opacity = cfg.visible ? String(cfg.opacity) : "0";
+        });
+      }
+      function syncLayerUI() {
+        document.querySelectorAll("[data-layer-item]").forEach(function (el) {
+          el.classList.toggle("active", parseInt(el.getAttribute("data-layer-item"), 10) === state.activeLayer);
+        });
+        document.querySelectorAll("[data-layer-select]").forEach(function (b) {
+          b.classList.toggle("selected", parseInt(b.getAttribute("data-layer-select"), 10) === state.activeLayer);
+        });
+        [1, 2].forEach(function (n) {
+          var cfg = state.layers[n];
+          document.querySelectorAll('[data-layer-opacity="' + n + '"]').forEach(function (s) { s.value = Math.round(cfg.opacity * 100); });
+          document.querySelectorAll('[data-layer-oval="' + n + '"]').forEach(function (el) { el.textContent = Math.round(cfg.opacity * 100) + "%"; });
+          document.querySelectorAll('[data-layer-vis="' + n + '"]').forEach(function (b) {
+            b.textContent = cfg.visible ? t("layerShown") : t("layerHidden");
+            b.classList.toggle("off", !cfg.visible);
+            b.setAttribute("aria-pressed", cfg.visible ? "true" : "false");
+          });
+        });
+        applyLayerStyle();
+      }
+      document.querySelectorAll("[data-layer-select]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.activeLayer = parseInt(b.getAttribute("data-layer-select"), 10) === 2 ? 2 : 1;
+          syncLayerUI();
+        });
+      });
+      document.querySelectorAll("[data-layer-opacity]").forEach(function (s) {
+        s.addEventListener("input", function () {
+          var n = parseInt(s.getAttribute("data-layer-opacity"), 10) === 2 ? 2 : 1;
+          state.layers[n].opacity = Math.max(0.1, Math.min(1, (parseInt(s.value, 10) || 100) / 100));
+          syncLayerUI();
+        });
+      });
+      document.querySelectorAll("[data-layer-vis]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var n = parseInt(b.getAttribute("data-layer-vis"), 10) === 2 ? 2 : 1;
+          state.layers[n].visible = !state.layers[n].visible;
+          syncLayerUI();
+        });
+      });
+      document.querySelectorAll("[data-layer-clear]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var n = parseInt(b.getAttribute("data-layer-clear"), 10) === 2 ? 2 : 1;
+          pushUndo();
+          layerCtx(n).clearRect(0, 0, W, H);
+          syncUndoBtns();
+          toast(t("toastLayerCleared"));
+        });
+      });
+      function resetLayers() {
+        state.activeLayer = 1;
+        state.layers = { 1: { opacity: 1, visible: true }, 2: { opacity: 1, visible: true } };
+        syncLayerUI();
+      }
+      $("cap-row").querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          $("cap-row").querySelectorAll("button").forEach(function (x) { x.classList.remove("selected"); });
+          b.classList.add("selected");
+          state.cap = b.getAttribute("data-cap");
+        });
+      });
+      $("size-slider").addEventListener("input", function (e) { state.size = parseInt(e.target.value, 10); });
+      $("mode-row").querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          $("mode-row").querySelectorAll("button").forEach(function (x) { x.classList.remove("selected"); });
+          b.classList.add("selected");
+          state.mode = b.getAttribute("data-mode");
+          $("panel-text").classList.toggle("open", state.mode === "text");
+          $("panel-shape").classList.toggle("open", state.mode === "shape");
+          if (typeof syncLayoutUI === "function") syncLayoutUI();
+          applyTransform();
+        });
+      });
+      $("shape-row").querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          $("shape-row").querySelectorAll("button").forEach(function (x) { x.classList.remove("selected"); });
+          b.classList.add("selected");
+          state.shape = b.getAttribute("data-shape");
+        });
+      });
+
+      /* ---------------- theme / settings ---------------- */
+      function applyTheme(name, announce) {
+        if (name !== "classic") name = "light";
+        state.theme = name;
+        if (name === "classic") { document.documentElement.setAttribute("data-theme", "classic"); }
+        else { document.documentElement.removeAttribute("data-theme"); }
+        try { localStorage.setItem(LS_THEME, name); } catch (e) {}
+        syncDesignCards();
+        if (announce) toast(t("toastDesign"));
+      }
+      function syncDesignCards() {
+        document.querySelectorAll("[data-design]").forEach(function (b) {
+          b.classList.toggle("selected", b.getAttribute("data-design") === state.theme);
+        });
+      }
+      document.querySelectorAll("[data-design]").forEach(function (b) {
+        b.addEventListener("click", function () { applyTheme(b.getAttribute("data-design"), true); });
+      });
+      document.querySelectorAll("[data-open-settings]").forEach(function (b) {
+        b.addEventListener("click", function () { syncDesignCards(); syncLayoutUI(); openModal("modal-settings"); });
+      });
+
+      /* ---------------- 配置（レイアウト）切替 ---------------- */
+      function applyLayout(name, announce) {
+        if (name !== "illust") name = "standard";
+        state.layout = name;
+        document.documentElement.setAttribute("data-layout", name);
+        try { localStorage.setItem(LS_LAYOUT, name); } catch (e) {}
+        syncLayoutUI();
+        /* キャンバスの表示サイズが変わるので、描く画面では全体表示に合わせ直す */
+        if (state.screen === "draw") { requestAnimationFrame(function () { fitZoom(false); }); }
+        if (announce) toast(t("toastLayout"));
+      }
+      function syncLayoutUI() {
+        document.querySelectorAll("[data-layout-btn]").forEach(function (b) {
+          b.classList.toggle("selected", b.getAttribute("data-layout-btn") === state.layout);
+        });
+        document.querySelectorAll("[data-layout-card]").forEach(function (b) {
+          b.classList.toggle("selected", b.getAttribute("data-layout-card") === state.layout);
+        });
+        document.querySelectorAll("[data-rail-mode]").forEach(function (b) {
+          b.classList.toggle("selected", b.getAttribute("data-rail-mode") === state.mode);
+        });
+        var railUndo = $("rail-undo"), railRedo = $("rail-redo");
+        if (railUndo) railUndo.disabled = $("btn-undo").disabled;
+        if (railRedo) railRedo.disabled = $("btn-redo").disabled;
+      }
+      document.querySelectorAll("[data-layout-btn]").forEach(function (b) {
+        b.addEventListener("click", function () { applyLayout(b.getAttribute("data-layout-btn"), true); });
+      });
+      document.querySelectorAll("[data-layout-card]").forEach(function (b) {
+        b.addEventListener("click", function () { applyLayout(b.getAttribute("data-layout-card"), true); });
+      });
+      /* 配置2の左レール：本物のモードボタンへ橋渡しする */
+      document.querySelectorAll("[data-rail-mode]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var mode = b.getAttribute("data-rail-mode");
+          var real = $("mode-row").querySelector('[data-mode="' + mode + '"]');
+          if (real) real.click();
+        });
+      });
+      var railUndoBtn = $("rail-undo"), railRedoBtn = $("rail-redo"), railShakeBtn = $("rail-shake");
+      if (railUndoBtn) railUndoBtn.addEventListener("click", function () { $("btn-undo").click(); syncLayoutUI(); });
+      if (railRedoBtn) railRedoBtn.addEventListener("click", function () { $("btn-redo").click(); syncLayoutUI(); });
+      if (railShakeBtn) railShakeBtn.addEventListener("click", function () { shakeCan(false); });
+
+      /* ---------------- 表現（タレ／缶を持つ）ON・OFF ---------------- */
+      var canHand = $("can-hand");
+      function syncFxUI() {
+        document.querySelectorAll("[data-fx-toggle]").forEach(function (b) {
+          var key = b.getAttribute("data-fx-toggle");
+          var on = !!state.fx[key];
+          b.textContent = on ? t("fxOn") : t("fxOff");
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        if (!state.fx.can && canHand) canHand.style.display = "none";
+      }
+      function setFx(key, v) {
+        state.fx[key] = !!v;
+        saveCanPrefs();
+        syncFxUI();
+      }
+      document.querySelectorAll("[data-fx-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var key = b.getAttribute("data-fx-toggle");
+          setFx(key, !state.fx[key]);
+        });
+      });
+      /* 缶を持つ表現：ポインタに缶がついてくる */
+      function moveCanHand(e) {
+        if (!canHand) return;
+        if (!state.fx.can || state.mode === "move") { canHand.style.display = "none"; return; }
+        var r = stageWrap.getBoundingClientRect();
+        canHand.style.display = "block";
+        canHand.style.left = (e.clientX - r.left - 5) + "px";
+        canHand.style.top = (e.clientY - r.top - 3) + "px";
+        canHand.style.setProperty("--can-color", state.color);
+        canHand.classList.toggle("spraying", !!state.spraying);
+      }
+      stageWrap.addEventListener("pointermove", moveCanHand);
+      stageWrap.addEventListener("pointerdown", moveCanHand);
+      stageWrap.addEventListener("pointerleave", function () { if (canHand) canHand.style.display = "none"; });
+      stageWrap.addEventListener("pointerup", function () { if (canHand) canHand.classList.remove("spraying"); });
+      stageWrap.addEventListener("pointercancel", function () { if (canHand) canHand.classList.remove("spraying"); });
+
+      /* ---------------- ハンバーガー（ドロワー） ---------------- */
+      function openDrawer() { $("drawer").classList.add("open"); }
+      function closeDrawer() { $("drawer").classList.remove("open"); }
+      $("btn-drawer").addEventListener("click", openDrawer);
+      $("btn-drawer-close").addEventListener("click", closeDrawer);
+      $("drawer").addEventListener("click", function (e) { if (e.target === $("drawer")) closeDrawer(); });
+      $("drawer").querySelectorAll("[data-nav], [data-open-settings], [data-open-terms]").forEach(function (b) {
+        b.addEventListener("click", closeDrawer);
+      });
+      $("drawer-save").addEventListener("click", function () {
+        closeDrawer();
+        $("btn-open-save").click();
+      });
+      var drawerShake = $("drawer-shake");
+      if (drawerShake) drawerShake.addEventListener("click", function () { closeDrawer(); shakeCan(false); });
+
+      /* ---------------- phrase ideas ---------------- */
+      function renderPhrases() {
+        var row = $("phrase-row");
+        if (!row) return;
+        row.querySelectorAll(".phrase-chip").forEach(function (c) { c.remove(); });
+        var list = (I18N[state.lang] && I18N[state.lang].phrases) || I18N.ja.phrases || [];
+        list.forEach(function (p) {
+          var b = document.createElement("button");
+          b.className = "phrase-chip";
+          b.textContent = p;
+          b.style.cssText = "padding:0.3rem 0.65rem;font-size:0.85rem;";
+          b.addEventListener("click", function () { $("stencil-text").value = p; $("stencil-text").focus(); });
+          row.appendChild(b);
+        });
+      }
+
+      /* ---------------- templates (guide outlines) ---------------- */
+      function guideStyle() {
+        var dark = state.wall === "blackboard";
+        return {
+          stroke: dark ? "rgba(255,255,255,0.8)" : "rgba(25,25,30,0.55)",
+          thin: dark ? "rgba(255,255,255,0.55)" : "rgba(25,25,30,0.38)"
+        };
+      }
+      function drawTemplate(key) {
+        state.tpl = key;
+        gctx.clearRect(0, 0, W, H);
+        if (!key) return;
+        var gs = guideStyle();
+        var cx = W / 2, cy = H / 2;
+        gctx.lineJoin = "round"; gctx.lineCap = "round";
+        gctx.strokeStyle = gs.stroke; gctx.lineWidth = 7;
+        gctx.setLineDash([16, 10]);
+        function dot(x, y, r) { gctx.beginPath(); gctx.arc(x, y, r, 0, 7); gctx.fill(); }
+        if (key === "star" || key === "heart" || key === "crown") {
+          var glyph = key === "star" ? "★" : (key === "heart" ? "♥" : "♛");
+          gctx.font = "430px sans-serif"; gctx.textAlign = "center"; gctx.textBaseline = "middle";
+          gctx.setLineDash([14, 9]);
+          gctx.strokeText(glyph, cx, cy + 16);
+        } else if (key === "thanks" || key === "hello") {
+          var word = key === "thanks" ? t("tplThanksWord") : t("tplHelloWord");
+          var fs = word.length > 6 ? 150 : 190;
+          gctx.font = "900 " + fs + "px 'M PLUS Rounded 1c','Zen Kaku Gothic New','Noto Sans SC',sans-serif";
+          gctx.textAlign = "center"; gctx.textBaseline = "middle";
+          gctx.setLineDash([14, 9]);
+          gctx.strokeText(word, cx, cy);
+        } else if (key === "cat") {
+          gctx.beginPath();
+          gctx.moveTo(cx - 185, cy - 95); gctx.lineTo(cx - 150, cy - 235); gctx.lineTo(cx - 55, cy - 150);
+          gctx.moveTo(cx + 185, cy - 95); gctx.lineTo(cx + 150, cy - 235); gctx.lineTo(cx + 55, cy - 150);
+          gctx.stroke();
+          gctx.beginPath(); gctx.arc(cx, cy, 205, 0, 7); gctx.stroke();
+          gctx.setLineDash([]);
+          gctx.fillStyle = gs.stroke;
+          dot(cx - 78, cy - 25, 15); dot(cx + 78, cy - 25, 15);
+          gctx.strokeStyle = gs.thin; gctx.lineWidth = 5;
+          gctx.beginPath(); gctx.arc(cx, cy + 52, 42, 0.25, Math.PI - 0.25); gctx.stroke();
+          [-1, 1].forEach(function (s) {
+            [-28, 18].forEach(function (dy) {
+              gctx.beginPath(); gctx.moveTo(cx + s * 120, cy + dy);
+              gctx.lineTo(cx + s * 235, cy + dy - 14); gctx.stroke();
+            });
+          });
+        } else if (key === "house") {
+          gctx.strokeRect(cx - 175, cy - 30, 350, 250);
+          gctx.beginPath();
+          gctx.moveTo(cx - 225, cy - 30); gctx.lineTo(cx, cy - 215); gctx.lineTo(cx + 225, cy - 30); gctx.closePath(); gctx.stroke();
+          gctx.setLineDash([12, 8]); gctx.lineWidth = 6;
+          gctx.strokeRect(cx - 45, cy + 95, 90, 125);
+          gctx.strokeRect(cx - 140, cy + 30, 72, 72);
+          gctx.strokeRect(cx + 68, cy + 30, 72, 72);
+          gctx.beginPath(); gctx.arc(cx + 95, cy - 130, 34, 0, 7); gctx.stroke();
+        } else if (key === "rocket") {
+          gctx.beginPath(); gctx.ellipse(cx, cy - 40, 105, 195, 0, 0, 7); gctx.stroke();
+          gctx.beginPath();
+          gctx.moveTo(cx - 100, cy + 60); gctx.quadraticCurveTo(cx - 185, cy + 175, cx - 150, cy + 215); gctx.lineTo(cx - 62, cy + 160);
+          gctx.moveTo(cx + 100, cy + 60); gctx.quadraticCurveTo(cx + 185, cy + 175, cx + 150, cy + 215); gctx.lineTo(cx + 62, cy + 160);
+          gctx.stroke();
+          gctx.setLineDash([12, 8]); gctx.lineWidth = 6;
+          gctx.beginPath(); gctx.arc(cx, cy - 75, 46, 0, 7); gctx.stroke();
+          gctx.beginPath();
+          gctx.moveTo(cx - 34, cy + 185); gctx.quadraticCurveTo(cx, cy + 285, cx + 34, cy + 185); gctx.closePath(); gctx.stroke();
+        } else if (key === "fish") {
+          gctx.beginPath(); gctx.ellipse(cx - 40, cy, 225, 125, 0, 0, 7); gctx.stroke();
+          gctx.beginPath();
+          gctx.moveTo(cx + 155, cy); gctx.lineTo(cx + 285, cy - 105); gctx.lineTo(cx + 285, cy + 105); gctx.closePath(); gctx.stroke();
+          gctx.setLineDash([]);
+          gctx.fillStyle = gs.stroke;
+          dot(cx - 145, cy - 28, 14);
+          gctx.strokeStyle = gs.thin; gctx.lineWidth = 5;
+          gctx.beginPath(); gctx.arc(cx - 105, cy + 32, 34, -0.7, 1.1); gctx.stroke();
+          gctx.beginPath(); gctx.moveTo(cx + 10, cy - 118); gctx.quadraticCurveTo(cx + 45, cy - 175, cx + 85, cy - 120); gctx.stroke();
+        } else if (key === "smile") {
+          gctx.beginPath(); gctx.arc(cx, cy, 215, 0, 7); gctx.stroke();
+          gctx.setLineDash([]);
+          gctx.fillStyle = gs.stroke;
+          dot(cx - 82, cy - 62, 17); dot(cx + 82, cy - 62, 17);
+          gctx.strokeStyle = gs.stroke; gctx.lineWidth = 7;
+          gctx.beginPath(); gctx.arc(cx, cy + 28, 118, 0.3, Math.PI - 0.3); gctx.stroke();
+          gctx.strokeStyle = gs.thin; gctx.lineWidth = 5;
+          gctx.beginPath(); gctx.arc(cx - 138, cy + 28, 27, 0, 7); gctx.stroke();
+          gctx.beginPath(); gctx.arc(cx + 138, cy + 28, 27, 0, 7); gctx.stroke();
+        }
+        gctx.setLineDash([]);
+        guideCanvas.style.display = state.tplVisible ? "" : "none";
+      }
+      function syncTplToggle() {
+        var b = $("btn-tpl-toggle");
+        if (!b) return;
+        b.textContent = state.tplVisible ? t("tplShow") : t("tplHide");
+        b.classList.toggle("selected", state.tplVisible);
+      }
+      $("tpl-grid").querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var key = b.getAttribute("data-tpl");
+          if (state.tpl === key) {
+            $("tpl-grid").querySelectorAll("button").forEach(function (x) { x.classList.remove("selected"); });
+            state.tpl = null; gctx.clearRect(0, 0, W, H);
+            return;
+          }
+          $("tpl-grid").querySelectorAll("button").forEach(function (x) { x.classList.remove("selected"); });
+          b.classList.add("selected");
+          state.tplVisible = true; syncTplToggle();
+          drawTemplate(key);
+          toast(t("toastTplSet"));
+        });
+      });
+      $("btn-tpl-toggle").addEventListener("click", function () {
+        state.tplVisible = !state.tplVisible;
+        guideCanvas.style.display = state.tplVisible ? "" : "none";
+        syncTplToggle();
+      });
+      $("btn-tpl-clear").addEventListener("click", function () {
+        state.tpl = null;
+        gctx.clearRect(0, 0, W, H);
+        $("tpl-grid").querySelectorAll("button").forEach(function (x) { x.classList.remove("selected"); });
+        toast(t("toastTplCleared"));
+      });
+
+      /* ---------------- composite / export ---------------- */
+      /* レイヤーだけを合成したキャンバス（壁なし・透明度／表示を反映） */
+      function mergedPaintCanvas() {
+        var c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        var x = c.getContext("2d");
+        [1, 2].forEach(function (n) {
+          var cfg = state.layers[n];
+          if (!cfg.visible) return;
+          x.save(); x.globalAlpha = cfg.opacity;
+          x.drawImage(layerCanvas(n), 0, 0);
+          x.restore();
+        });
+        return c;
+      }
+      function compositeCanvas(scale) {
+        var c = document.createElement("canvas");
+        c.width = Math.round(W * scale); c.height = Math.round(H * scale);
+        var x = c.getContext("2d");
+        x.drawImage(wallCanvas, 0, 0, c.width, c.height);
+        x.drawImage(mergedPaintCanvas(), 0, 0, c.width, c.height);
+        return c;
+      }
+      function compositeFor(wallKey, paintUrl, scale, cb, layerData) {
+        var wallC = document.createElement("canvas"); wallC.width = W; wallC.height = H;
+        paintWall(wallC.getContext("2d"), wallKey);
+        function finish(paintC) {
+          var c = document.createElement("canvas");
+          c.width = Math.round(W * scale); c.height = Math.round(H * scale);
+          var x = c.getContext("2d");
+          x.drawImage(wallC, 0, 0, c.width, c.height);
+          if (paintC) x.drawImage(paintC, 0, 0, c.width, c.height);
+          cb(c);
+        }
+        if (layerData && (layerData.paint1 || layerData.paint2)) {
+          var merged = document.createElement("canvas"); merged.width = W; merged.height = H;
+          var mx = merged.getContext("2d");
+          var jobs = [[layerData.paint1, layerData.l1], [layerData.paint2, layerData.l2]];
+          var pending = jobs.filter(function (j) { return !!j[0]; }).length;
+          if (!pending) { finish(null); return; }
+          jobs.forEach(function (j) {
+            if (!j[0]) return;
+            var cfg = j[1] || { opacity: 1, visible: true };
+            var img = new Image();
+            img.onload = function () {
+              if (cfg.visible !== false) { mx.save(); mx.globalAlpha = cfg.opacity == null ? 1 : cfg.opacity; mx.drawImage(img, 0, 0, W, H); mx.restore(); }
+              if (--pending === 0) finish(merged);
+            };
+            img.onerror = function () { if (--pending === 0) finish(merged); };
+            img.src = j[0];
+          });
+          return;
+        }
+        var img = new Image();
+        img.onload = function () {
+          var pc = document.createElement("canvas"); pc.width = W; pc.height = H;
+          pc.getContext("2d").drawImage(img, 0, 0, W, H);
+          finish(pc);
+        };
+        img.onerror = function () { cb(null); };
+        img.src = paintUrl;
+      }
+      function download(url, name) {
+        var a = document.createElement("a");
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      function fileNameBase(title) {
+        var s = (title || "graffiti").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 30);
+        return s || "graffiti";
+      }
+      function exportPNG(title) {
+        download(compositeCanvas(1).toDataURL("image/png"), fileNameBase(title) + ".png");
+        toast(t("toastPng"));
+      }
+      function makeExchangeData(title, message, wallKey, paintUrl, layerData) {
+        var d = {
+          app: "one-graffiti-one-message",
+          version: 2,
+          title: title || t("untitled"),
+          message: message || "",
+          wall: wallKey,
+          paint: paintUrl,
+          exportedAt: new Date().toISOString()
+        };
+        if (layerData) {
+          d.paint1 = layerData.paint1 || ""; d.paint2 = layerData.paint2 || "";
+          d.l1 = layerData.l1 || { opacity: 1, visible: true };
+          d.l2 = layerData.l2 || { opacity: 1, visible: true };
+        }
+        return d;
+      }
+      function currentLayerData() {
+        return {
+          paint1: layer1Canvas.toDataURL("image/png"),
+          paint2: layer2Canvas.toDataURL("image/png"),
+          l1: { opacity: state.layers[1].opacity, visible: state.layers[1].visible },
+          l2: { opacity: state.layers[2].opacity, visible: state.layers[2].visible }
+        };
+      }
+      function workLayerData(w) {
+        if (w && (w.paint1 || w.paint2)) {
+          return { paint1: w.paint1 || "", paint2: w.paint2 || "", l1: w.l1 || { opacity: 1, visible: true }, l2: w.l2 || { opacity: 1, visible: true } };
+        }
+        return null;
+      }
+      /* ブラウザ内保存用に画像を軽くする（透明度を保てるWebP、未対応ならPNG）。
+         合成済み画像とレイヤー画像を両方保存すると容量をすぐ使い切るため、
+         保存レコードはレイヤーのみを持ち、合成画像は必要なときに作り直す */
+      function canvasStoredData(c) {
+        try {
+          var u = c.toDataURL("image/webp", 0.85);
+          if (u.indexOf("data:image/webp") === 0) return u;
+        } catch (e) {}
+        return c.toDataURL("image/png");
+      }
+      function currentStoredLayerData() {
+        return {
+          paint1: canvasStoredData(layer1Canvas),
+          paint2: canvasStoredData(layer2Canvas),
+          l1: { opacity: state.layers[1].opacity, visible: state.layers[1].visible },
+          l2: { opacity: state.layers[2].opacity, visible: state.layers[2].visible }
+        };
+      }
+      /* 読み込めなかった画像は null を返す。壊れたデータを成功扱いで
+         保存してしまうと、開くと空白の壁になる作品が残るため */
+      function toStoredImage(url, cb) {
+        if (!url) { cb(""); return; }
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var c = document.createElement("canvas");
+            c.width = W; c.height = H;
+            c.getContext("2d").drawImage(img, 0, 0, W, H);
+            cb(canvasStoredData(c));
+          } catch (e) { cb(null); }
+        };
+        img.onerror = function () { cb(null); };
+        img.src = url;
+      }
+      /* 保存作品から合成済み画像（壁なし）を作る。旧形式の paint があればそれを使う */
+      function mergedPaintDataURL(w, cb) {
+        if (w.paint) { cb(w.paint); return; }
+        var jobs = [[w.paint1, w.l1], [w.paint2, w.l2]].filter(function (j) { return !!j[0]; });
+        if (!jobs.length) { cb(""); return; }
+        var c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        var x = c.getContext("2d");
+        var pending = jobs.length;
+        function done() { if (--pending === 0) cb(c.toDataURL("image/png")); }
+        jobs.forEach(function (j) {
+          var cfg = j[1] || { opacity: 1, visible: true };
+          var img = new Image();
+          img.onload = function () {
+            if (cfg.visible !== false) {
+              x.save();
+              x.globalAlpha = cfg.opacity == null ? 1 : cfg.opacity;
+              x.drawImage(img, 0, 0, W, H);
+              x.restore();
+            }
+            done();
+          };
+          img.onerror = done;
+          img.src = j[0];
+        });
+      }
+      function downloadExchange(data) {
+        var blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        download(url, fileNameBase(data.title) + ".graffiti.json");
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        toast(t("toastFile"));
+      }
+      function shareBlob(blob, name, title) {
+        var file = null;
+        try { file = new File([blob], name, { type: blob.type }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: title }).catch(function () {});
+          return true;
+        }
+        /* ファイルを渡せない共有（テキストのみ）は「渡せた」ことにしない。
+           呼び出し側がダウンロードにフォールバックできるよう false を返す */
+        return false;
+      }
+      $("btn-draw-png").addEventListener("click", function () { exportPNG("graffiti"); });
+
+      /* ---------------- storage (browser-local) ---------------- */
+      function loadWorks() {
+        try {
+          var raw = localStorage.getItem(LS_KEY);
+          var arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+      function storeWorks(works) {
+        try { localStorage.setItem(LS_KEY, JSON.stringify(works)); return true; }
+        catch (e) { return false; }
+      }
+      function updateCounts() { $("menu-count").textContent = loadWorks().length; }
+
+      $("btn-open-save").addEventListener("click", function () {
+        $("save-name").value = "";
+        $("save-message").value = "";
+        openModal("modal-save");
+        setTimeout(function () { $("save-name").focus(); }, 60);
+      });
+      $("btn-do-save").addEventListener("click", function () {
+        var title = $("save-name").value.trim() || t("untitled");
+        var message = $("save-message").value.trim();
+        var works = loadWorks();
+        var ld = currentStoredLayerData();
+        var rec = {
+          id: "w" + Date.now().toString(36),
+          title: title, message: message, wall: state.wall,
+          createdAt: new Date().toISOString(),
+          /* 合成済み画像は保存しない（レイヤーから復元できるため。容量節約） */
+          paint: "",
+          paint1: ld.paint1, paint2: ld.paint2, l1: ld.l1, l2: ld.l2,
+          thumb: compositeCanvas(0.28).toDataURL("image/jpeg", 0.82)
+        };
+        works.unshift(rec);
+        if (!storeWorks(works)) { toast(t("toastQuota")); return; }
+        state.currentId = rec.id;
+        closeModal("modal-save");
+        updateCounts();
+        toast(t("toastSaved"));
+      });
+
+      /* ---------------- gallery ---------------- */
+      function fmtDate(iso) {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        try {
+          return d.toLocaleString(LANG_LOCALES[state.lang] || "ja-JP", { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        } catch (e) {
+          return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate();
+        }
+      }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+      }
+      function renderGallery() {
+        var list = $("gallery-list");
+        if (!list) return;
+        var works = loadWorks();
+        updateCounts();
+        if (!works.length) {
+          list.innerHTML = '<div class="empty-note">' + t("emptyGallery") + "</div>";
+          return;
+        }
+        list.innerHTML = "";
+        var grid = document.createElement("div");
+        grid.className = "cards";
+        works.forEach(function (w) {
+          var card = document.createElement("div");
+          card.className = "work-card";
+          card.innerHTML =
+            '<img alt="" />' +
+            '<div class="wc-body">' +
+              '<div class="wc-title">' + esc(w.title) + "</div>" +
+              (w.message ? '<div class="wc-msg">「' + esc(w.message) + '」</div>' : "") +
+              '<div class="wc-meta">' + esc(fmtDate(w.createdAt)) + " ／ " + esc(t("wallMeta")) + esc(wallName(WALL_KEYS.indexOf(w.wall) >= 0 ? w.wall : "concrete")) + "</div>" +
+            "</div>" +
+            '<div class="wc-actions">' +
+              '<button data-act="open">' + esc(t("gOpen")) + "</button>" +
+              '<button data-act="share">' + esc(t("gShare")) + "</button>" +
+              '<button data-act="file">' + esc(t("gFile")) + "</button>" +
+              '<button data-act="png">' + esc(t("gPng")) + "</button>" +
+              '<button data-act="del">' + esc(t("gDel")) + "</button>" +
+            "</div>";
+          card.querySelector("img").src = w.thumb || "";
+          card.querySelectorAll("button").forEach(function (b) {
+            b.addEventListener("click", function () { galleryAction(w, b.getAttribute("data-act")); });
+          });
+          grid.appendChild(card);
+        });
+        list.appendChild(grid);
+      }
+      function openWorkOnWall(w) {
+        setWallUI(WALL_KEYS.indexOf(w.wall) >= 0 ? w.wall : "concrete");
+        l1ctx.clearRect(0, 0, W, H);
+        l2ctx.clearRect(0, 0, W, H);
+        undoStack = []; redoStack = []; syncUndoBtns();
+        var ld = workLayerData(w);
+        if (ld) {
+          state.layers = {
+            1: { opacity: ld.l1.opacity == null ? 1 : ld.l1.opacity, visible: ld.l1.visible !== false },
+            2: { opacity: ld.l2.opacity == null ? 1 : ld.l2.opacity, visible: ld.l2.visible !== false }
+          };
+          state.activeLayer = 1;
+          syncLayerUI();
+          var jobs = [[ld.paint1, l1ctx], [ld.paint2, l2ctx]].filter(function (j) { return !!j[0]; });
+          if (!jobs.length) { showScreen("draw"); return; }
+          var pending = jobs.length;
+          jobs.forEach(function (j) {
+            var img = new Image();
+            img.onload = function () { j[1].clearRect(0, 0, W, H); j[1].drawImage(img, 0, 0, W, H); if (--pending === 0) { state.currentId = w.id; showScreen("draw"); toast(t("toastOpened").replace("{t}", w.title)); } };
+            img.onerror = function () { if (--pending === 0) { toast(t("toastOpenFail")); } };
+            img.src = j[0];
+          });
+          return;
+        }
+        resetLayers();
+        if (w.paint) {
+          var img = new Image();
+          img.onload = function () {
+            l1ctx.drawImage(img, 0, 0, W, H);
+            state.currentId = w.id;
+            showScreen("draw");
+            toast(t("toastOpened").replace("{t}", w.title));
+          };
+          img.onerror = function () { toast(t("toastOpenFail")); };
+          img.src = w.paint;
+        } else {
+          showScreen("draw");
+        }
+      }
+      var pendingShare = null;
+      function galleryAction(w, act) {
+        if (act === "open") { openWorkOnWall(w); }
+        else if (act === "del") {
+          askConfirm(t("confirmDelTitle"), t("confirmDelText").replace("{t}", w.title), function () {
+            storeWorks(loadWorks().filter(function (x) { return x.id !== w.id; }));
+            renderGallery(); toast(t("toastDeleted"));
+          });
+        } else if (act === "png") {
+          compositeFor(w.wall, w.paint || w.thumb, 1, function (c) {
+            if (!c) { toast(t("toastOpenFail")); return; }
+            download(c.toDataURL("image/png"), fileNameBase(w.title) + ".png");
+            toast(t("toastPng"));
+          }, workLayerData(w));
+        } else if (act === "file") {
+          mergedPaintDataURL(w, function (paintUrl) {
+            downloadExchange(makeExchangeData(w.title, w.message, w.wall, paintUrl || "", workLayerData(w)));
+          });
+        } else if (act === "share") {
+          pendingShare = function () {
+            mergedPaintDataURL(w, function (paintUrl) {
+              var data = makeExchangeData(w.title, w.message, w.wall, paintUrl || "", workLayerData(w));
+              var blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+              if (!shareBlob(blob, fileNameBase(w.title) + ".graffiti.json", w.title)) {
+                downloadExchange(data);
+                toast(t("toastShareFallback"));
+              }
+            });
+          };
+          openModal("modal-share");
+        }
+      }
+
+      /* ---------------- exchange ---------------- */
+      function refreshExchangeThumb() {
+        var img = $("exchange-thumb");
+        if (img) img.src = compositeCanvas(0.4).toDataURL("image/jpeg", 0.85);
+      }
+      $("btn-share-confirm").addEventListener("click", function () {
+        closeModal("modal-share");
+        if (pendingShare) { var f = pendingShare; pendingShare = null; f(); }
+      });
+      /* 確認画面をやめたら、保留中の共有処理を破棄する（次回に誤実行しないため） */
+      document.querySelectorAll('#modal-share [data-close-modal]').forEach(function (b) {
+        b.addEventListener("click", function () { pendingShare = null; });
+      });
+      $("btn-share-file").addEventListener("click", function () {
+        pendingShare = function () {
+          var data = makeExchangeData("graffiti", "", state.wall, mergedPaintCanvas().toDataURL("image/png"), currentLayerData());
+          var blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+          if (!shareBlob(blob, "graffiti.graffiti.json", t("appTitle"))) {
+            downloadExchange(data);
+          }
+        };
+        openModal("modal-share");
+      });
+      $("btn-share-png").addEventListener("click", function () {
+        pendingShare = function () {
+          compositeCanvas(1).toBlob(function (blob) {
+            if (!blob) { exportPNG("graffiti"); return; }
+            if (!shareBlob(blob, "graffiti.png", t("appTitle"))) { exportPNG("graffiti"); }
+          }, "image/png");
+        };
+        openModal("modal-share");
+      });
+      $("btn-import").addEventListener("click", function () { $("file-input").click(); });
+      $("file-input").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        if (/image\//.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name)) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            var off = document.createElement("canvas"); off.width = W; off.height = H;
+            var ox = off.getContext("2d");
+            ox.fillStyle = "#ffffff"; ox.fillRect(0, 0, W, H);
+            var sc = Math.min(W / img.width, H / img.height);
+            ox.drawImage(img, (W - img.width * sc) / 2, (H - img.height * sc) / 2, img.width * sc, img.height * sc);
+            URL.revokeObjectURL(url);
+            addImported({ title: (file.name.replace(/\.[^.]+$/, "") || t("importedWork")).slice(0, 60), message: "", wall: "white", paint: off.toDataURL("image/png") });
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); toast(t("toastBadImage")); };
+          img.src = url;
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(String(reader.result));
+            if (!data || typeof data !== "object") { toast(t("toastBadFile")); return; }
+            var paint = typeof data.paint === "string" ? data.paint
+              : (typeof data.image === "string" ? data.image
+              : (typeof data.data === "string" ? data.data : ""));
+            var paint1 = typeof data.paint1 === "string" ? data.paint1 : "";
+            var paint2 = typeof data.paint2 === "string" ? data.paint2 : "";
+            if (!paint && !paint1 && !paint2) { toast(t("toastNoData")); return; }
+            addImported({
+              title: typeof data.title === "string" && data.title ? data.title.slice(0, 60) : t("importedWork"),
+              message: typeof data.message === "string" ? data.message.slice(0, 200) : "",
+              wall: WALL_KEYS.indexOf(data.wall) >= 0 ? data.wall : "concrete",
+              paint: paint,
+              paint1: paint1, paint2: paint2,
+              l1: data.l1, l2: data.l2
+            });
+          } catch (err) { toast(t("toastBadFile")); }
+        };
+        /* 読み取り自体が失敗したときも、無言で終わらせず知らせる */
+        reader.onerror = function () { toast(t("toastBadFile")); };
+        reader.readAsText(file);
+      });
+      /* 取り込んだレイヤー設定を安全な範囲に整える（異常な透明度などで
+         開いたときの表示が崩れないように） */
+      function sanLayerCfg(c) {
+        var o = c && typeof c.opacity === "number" && isFinite(c.opacity) ? c.opacity : 1;
+        if (o < 0) o = 0;
+        if (o > 1) o = 1;
+        return { opacity: o, visible: !c || c.visible !== false };
+      }
+      function addImported(partial) {
+        var hasLayers = !!(partial.paint1 || partial.paint2);
+        var cfg1 = sanLayerCfg(partial.l1), cfg2 = sanLayerCfg(partial.l2);
+        /* レイヤーがある作品は合成済み画像を重複保存しない。
+           画像は保存用に軽くしてから取り込む（容量いっぱいで失敗しにくくする） */
+        toStoredImage(hasLayers ? "" : (partial.paint || ""), function (paintStored) {
+          toStoredImage(partial.paint1 || "", function (p1) {
+            toStoredImage(partial.paint2 || "", function (p2) {
+              /* 元データがあったのに読み込めなかった場合は、壊れた作品を
+                 成功扱いで保存せず、取り込みを中止する */
+              if ((partial.paint && paintStored === null) ||
+                  (partial.paint1 && p1 === null) ||
+                  (partial.paint2 && p2 === null)) {
+                toast(t("toastBadFile"));
+                return;
+              }
+              paintStored = paintStored || ""; p1 = p1 || ""; p2 = p2 || "";
+              if (!paintStored && !p1 && !p2) { toast(t("toastNoData")); return; }
+              var layerData = hasLayers ? { paint1: p1, paint2: p2, l1: cfg1, l2: cfg2 } : null;
+              var thumbPaint = paintStored || p1 || "";
+              compositeFor(partial.wall, thumbPaint, 0.28, function (thumbC) {
+                var works = loadWorks();
+                /* 同じ内容の作品がすでにある場合は二重に取り込まない */
+                var dup = works.some(function (w) {
+                  return (w.paint || "") === paintStored && (w.paint1 || "") === p1 && (w.paint2 || "") === p2;
+                });
+                if (dup) { toast(t("toastImportDup")); showScreen("gallery"); return; }
+                works.unshift({
+                  id: "w" + Date.now().toString(36),
+                  title: partial.title, message: partial.message, wall: partial.wall,
+                  createdAt: new Date().toISOString(),
+                  paint: paintStored,
+                  paint1: p1, paint2: p2,
+                  l1: cfg1,
+                  l2: cfg2,
+                  thumb: thumbC ? thumbC.toDataURL("image/jpeg", 0.82) : ""
+                });
+                if (!storeWorks(works)) { toast(t("toastImportFull")); return; }
+                updateCounts();
+                toast(t("toastImported"));
+                showScreen("gallery");
+              }, layerData);
+            });
+          });
+        });
+      }
+
+      /* ---------------- init ---------------- */
+      var savedLang = "ja";
+      try { savedLang = localStorage.getItem(LS_LANG) || "ja"; } catch (e) {}
+      var savedTheme = "light";
+      try { savedTheme = localStorage.getItem(LS_THEME) || "light"; } catch (e) {}
+      var savedLayout = "standard";
+      try { savedLayout = localStorage.getItem(LS_LAYOUT) || "standard"; } catch (e) {}
+      try {
+        var savedFx = JSON.parse(localStorage.getItem(LS_FX) || "null");
+        if (savedFx) {
+          state.fx.drip = savedFx.drip !== false; state.fx.can = savedFx.can !== false;
+          state.autoRefill = savedFx.autoRefill === true;
+          if (typeof savedFx.density === "number" && savedFx.density >= 0.5 && savedFx.density <= 1.5) state.density = savedFx.density;
+          if (typeof savedFx.dripRate === "number" && savedFx.dripRate >= 0 && savedFx.dripRate <= 2) state.dripRate = savedFx.dripRate;
+        }
+      } catch (e) {}
+      applyTheme(savedTheme === "classic" ? "classic" : "light", false);
+      applyLayout(savedLayout === "illust" ? "illust" : "standard", false);
+      drawWall("concrete");
+      setFuel(FUEL_MAX);
+      syncCanUI();
+      syncLayerUI();
+      syncGlitterUI();
+      syncUndoBtns();
+      updateCounts();
+      applyTransform();
+      applyLang(I18N[savedLang] ? savedLang : "ja", false);
+    </script>
+  </body>
+</html>
