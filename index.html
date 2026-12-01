@@ -401,6 +401,29 @@
       .draw-actions .primary { margin-left: auto; }
       .near-fuel { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); }
       .near-fuel .gauge-track { width: 64px; height: 10px; }
+      /* ---------- 壁の近くのクイック色パレット ---------- */
+      .quick-palette {
+        flex-basis: 100%; display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;
+        border-bottom: 1px solid var(--line); padding-bottom: 0.55rem;
+      }
+      .quick-palette .glabel { font-size: 0.78rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.04em; }
+      .quick-current {
+        width: 2.15rem; height: 2.15rem; min-height: 2.15rem; border-radius: 9px; flex: none;
+        border: 2px solid var(--ink); padding: 0; cursor: default;
+        box-shadow: inset 0 -4px 6px rgba(0,0,0,0.18);
+      }
+      .q-swatch, .q-glitter {
+        width: 2.15rem; height: 2.15rem; min-height: 2.15rem; border-radius: 50%;
+        border: 3px solid rgba(0,0,0,0.25); padding: 0; position: relative; overflow: hidden;
+        box-shadow: inset 0 -4px 6px rgba(0,0,0,0.18);
+      }
+      .q-glitter::after {
+        content: "✦ ✧"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        font-size: 0.5rem; color: rgba(255,255,255,0.95); text-shadow: 0 0 3px rgba(255,255,255,0.9); letter-spacing: 1px;
+        animation: glitterTwinkle 1.6s ease-in-out infinite alternate; pointer-events: none;
+      }
+      .q-swatch.selected, .q-glitter.selected { border-color: var(--ink); outline: 3px solid var(--accent); outline-offset: 1px; }
+      @media (prefers-reduced-motion: reduce) { .q-glitter::after { animation: none; } }
       .density-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
       .density-row > span:first-child { font-weight: 700; font-size: 0.92rem; line-height: 1.5; }
       .density-row input[type="range"] { flex: 1; min-width: 90px; }
@@ -664,6 +687,7 @@
           </div>
           <div class="spacer"></div>
           <button class="ghost" id="btn-draw-png" data-i18n="pngSave">PNGで保存</button>
+          <button class="ghost" id="btn-draw-png-trans" data-i18n="pngSaveTrans">透過PNGで保存</button>
           <button class="primary" id="btn-open-save" data-i18n="saveWork">作品を保存</button>
         </div>
 
@@ -710,6 +734,13 @@
         </div>
 
         <div class="draw-actions">
+          <div class="quick-palette" id="quick-palette">
+            <span class="glabel" data-i18n="color">色</span>
+            <span class="quick-current" id="quick-current" aria-hidden="true"></span>
+            <div class="chip-row" id="quick-swatches" style="gap:0.35rem;"></div>
+            <span class="glabel" data-i18n="glitterLabel">ラメカラー（きらきら）</span>
+            <div class="chip-row" id="quick-glitters" style="gap:0.35rem;"></div>
+          </div>
           <button id="btn-undo" data-i18n="undo">← 戻す</button>
           <button id="btn-redo" data-i18n="redo">進む →</button>
           <button class="danger" id="btn-clear" data-i18n="clear">全消し</button>
@@ -885,6 +916,7 @@
           <div class="row">
             <button class="primary" id="btn-share-file" data-i18n="shareFile">交換ファイルを共有・書き出し</button>
             <button id="btn-share-png" data-i18n="sharePng">PNG画像を共有・書き出し</button>
+            <button id="btn-share-png-trans" data-i18n="sharePngTrans">透過PNGを共有・書き出し</button>
             <button class="ghost" data-nav="draw" data-i18n="openInDraw">書く画面で開く</button>
           </div>
         </div>
@@ -1163,7 +1195,7 @@
           cardExchange: "交換・公開", cardExchangeDesc: "作品をファイルや画像で書き出して、<br />友達に渡せます。<br />もらった作品の取り込みもできます。",
           cardGallery: "ギャラリー", cardGalleryDesc: "保存した作品の一覧です。<br />見返したり、壁に開いて<br />続きを描いたりできます。",
           cautionBtn: "遊ぶ前のお願い",
-          draw: "書く", pngSave: "PNGで保存", saveWork: "作品を保存",
+          draw: "書く", pngSave: "PNGで保存", pngSaveTrans: "透過PNGで保存", sharePngTrans: "透過PNGを共有・書き出し", gPngTrans: "透過PNG", toastPngTrans: "透過PNGを書き出しました", saveWork: "作品を保存",
           cautionBanner: "誰かを傷つける表現・宗教や政治の主張・<br />テロを肯定する内容は描かないでください。<br />実在の壁への落書きは犯罪です。ゲームの中だけで楽しもう。",
           zoomFit: "全体", zoomInAria: "拡大", zoomOutAria: "縮小",
           mode: "モード", mSpray: "スプレー", mText: "文字ステンシル", mShape: "形ステンシル", mMove: "移動",
@@ -1309,7 +1341,7 @@
           cardExchange: "Share & Exchange", cardExchangeDesc: "Export your work as a file or image<br />to give to friends.<br />You can also import works you receive.",
           cardGallery: "Gallery", cardGalleryDesc: "Your saved works.<br />Look back at them, or open one<br />on the wall and keep drawing.",
           cautionBtn: "Before you play",
-          draw: "Draw", pngSave: "Save as PNG", saveWork: "Save work",
+          draw: "Draw", pngSave: "Save as PNG", pngSaveTrans: "Save transparent PNG", sharePngTrans: "Share / export transparent PNG", gPngTrans: "Transparent PNG", toastPngTrans: "Exported transparent PNG", saveWork: "Save work",
           cautionBanner: "Don't draw anything that hurts others,<br />religious or political statements, or content<br />supporting terrorism.<br />Graffiti on real walls is a crime — keep it in the game.",
           zoomFit: "Fit", zoomInAria: "Zoom in", zoomOutAria: "Zoom out",
           mode: "Mode", mSpray: "Spray", mText: "Text stencil", mShape: "Shape stencil", mMove: "Move",
@@ -1455,7 +1487,7 @@
           cardExchange: "交换・公开", cardExchangeDesc: "把作品导出为文件或图片，<br />送给朋友。<br />也可以导入收到的作品。",
           cardGallery: "画廊", cardGalleryDesc: "已保存作品的列表。<br />可以回顾，也可以打开到墙上<br />继续画。",
           cautionBtn: "游玩前须知",
-          draw: "绘画", pngSave: "保存为 PNG", saveWork: "保存作品",
+          draw: "绘画", pngSave: "保存为 PNG", pngSaveTrans: "保存为透明 PNG", sharePngTrans: "分享／导出透明 PNG", gPngTrans: "透明 PNG", toastPngTrans: "已导出透明 PNG", saveWork: "保存作品",
           cautionBanner: "请勿绘制伤害他人的内容、<br />宗教或政治主张、支持恐怖主义的内容。<br />在真实墙壁上涂鸦是犯罪，请只在游戏中享受。",
           zoomFit: "全图", zoomInAria: "放大", zoomOutAria: "缩小",
           mode: "模式", mSpray: "喷漆", mText: "文字模板", mShape: "图形模板", mMove: "移动",
@@ -1601,7 +1633,7 @@
           cardExchange: "Обмен и публикация", cardExchangeDesc: "Экспортируйте работу файлом или картинкой,<br />чтобы передать друзьям.<br />Можно импортировать полученные работы.",
           cardGallery: "Галерея", cardGalleryDesc: "Список сохранённых работ.<br />Можно пересмотреть или открыть<br />на стене и продолжить.",
           cautionBtn: "Перед игрой",
-          draw: "Рисовать", pngSave: "Сохранить PNG", saveWork: "Сохранить работу",
+          draw: "Рисовать", pngSave: "Сохранить PNG", pngSaveTrans: "Сохранить прозрачный PNG", sharePngTrans: "Поделиться / экспорт прозрачного PNG", gPngTrans: "Прозрачный PNG", toastPngTrans: "Прозрачный PNG экспортирован", saveWork: "Сохранить работу",
           cautionBanner: "Не рисуйте то, что ранит других,<br />религиозные или политические лозунги<br />и контент, поддерживающий терроризм.<br />Граффити на настоящих стенах — преступление; только в игре.",
           zoomFit: "Всё", zoomInAria: "Увеличить", zoomOutAria: "Уменьшить",
           mode: "Режим", mSpray: "Спрей", mText: "Трафарет-текст", mShape: "Трафарет-фигура", mMove: "Сдвиг",
@@ -2483,6 +2515,40 @@
         b.addEventListener("click", function () { setColor(col); });
         swWrap.appendChild(b);
       });
+      /* ---------------- 壁の近くのクイック色パレット（本体パレットと連動） ---------------- */
+      var qWrap = $("quick-swatches"), qgWrap = $("quick-glitters");
+      COLORS.forEach(function (col) {
+        var b = document.createElement("button");
+        b.className = "q-swatch" + (col === state.color ? " selected" : "");
+        b.style.background = col;
+        b.setAttribute("aria-label", "Color " + col);
+        b.addEventListener("click", function () { setColor(col); });
+        if (qWrap) qWrap.appendChild(b);
+      });
+      GLITTERS.forEach(function (g) {
+        var b = document.createElement("button");
+        b.className = "q-glitter";
+        b.style.background = g.css;
+        b.setAttribute("data-glitter", g.id);
+        b.setAttribute("aria-label", g.id);
+        b.addEventListener("click", function () { setGlitter(g.id); });
+        if (qgWrap) qgWrap.appendChild(b);
+      });
+      function syncQuickUI() {
+        var rgb = hexToRgb(state.color);
+        var target = "rgb(" + rgb.r + "," + rgb.g + "," + rgb.b + ")";
+        if (qWrap) qWrap.querySelectorAll(".q-swatch").forEach(function (s) {
+          s.classList.toggle("selected", !state.glitter && s.style.background.replace(/\s/g, "") === target);
+        });
+        if (qgWrap) qgWrap.querySelectorAll(".q-glitter").forEach(function (s) {
+          var on = !!state.glitter && s.getAttribute("data-glitter") === state.glitter.id;
+          s.classList.toggle("selected", on);
+          var g = GLITTERS.filter(function (x) { return x.id === s.getAttribute("data-glitter"); })[0];
+          if (g) s.setAttribute("aria-label", t("glitter_" + g.id));
+        });
+        var cur = $("quick-current");
+        if (cur) cur.style.background = state.glitter ? state.glitter.css : state.color;
+      }
       function setColor(col) {
         state.color = col;
         state.glitter = null;
@@ -2493,12 +2559,14 @@
           s.classList.toggle("selected", s.style.background.replace(/\s/g, "") === target);
         });
         $("custom-color").value = col;
+        syncQuickUI();
       }
       $("custom-color").addEventListener("input", function (e) {
         state.color = e.target.value;
         state.glitter = null;
         syncGlitterUI();
         swWrap.querySelectorAll(".swatch").forEach(function (s) { s.classList.remove("selected"); });
+        syncQuickUI();
       });
       /* ---------------- ラメカラー ---------------- */
       var glitWrap = $("glitter-swatches");
@@ -2519,6 +2587,7 @@
           var g = GLITTERS.filter(function (x) { return x.id === s.getAttribute("data-glitter"); })[0];
           if (g) s.setAttribute("aria-label", t("glitter_" + g.id));
         });
+        syncQuickUI();
       }
       function setGlitter(id) {
         var g = GLITTERS.filter(function (x) { return x.id === id; })[0];
@@ -2952,6 +3021,11 @@
         download(compositeCanvas(1).toDataURL("image/png"), fileNameBase(title) + ".png");
         toast(t("toastPng"));
       }
+      /* 透過PNG：壁を入れず、レイヤーだけを現在の透明度／表示状態で合成する */
+      function exportTransparentPNG(title) {
+        download(mergedPaintCanvas().toDataURL("image/png"), fileNameBase(title) + "_transparent.png");
+        toast(t("toastPngTrans"));
+      }
       function makeExchangeData(title, message, wallKey, paintUrl, layerData) {
         var d = {
           app: "one-graffiti-one-message",
@@ -3062,6 +3136,7 @@
         return false;
       }
       $("btn-draw-png").addEventListener("click", function () { exportPNG("graffiti"); });
+      $("btn-draw-png-trans").addEventListener("click", function () { exportTransparentPNG("graffiti"); });
 
       /* ---------------- storage (browser-local) ---------------- */
       function loadWorks() {
@@ -3147,6 +3222,7 @@
               '<button data-act="share">' + esc(t("gShare")) + "</button>" +
               '<button data-act="file">' + esc(t("gFile")) + "</button>" +
               '<button data-act="png">' + esc(t("gPng")) + "</button>" +
+              '<button data-act="pngt">' + esc(t("gPngTrans")) + "</button>" +
               '<button data-act="del">' + esc(t("gDel")) + "</button>" +
             "</div>";
           card.querySelector("img").src = w.thumb || "";
@@ -3210,6 +3286,21 @@
             download(c.toDataURL("image/png"), fileNameBase(w.title) + ".png");
             toast(t("toastPng"));
           }, workLayerData(w));
+        } else if (act === "pngt") {
+          mergedPaintDataURL(w, function (paintUrl) {
+            if (!paintUrl) { toast(t("toastOpenFail")); return; }
+            /* 保存形式（WebP等）によらず、必ずPNGとして書き出す */
+            var imgT = new Image();
+            imgT.onload = function () {
+              var c = document.createElement("canvas");
+              c.width = W; c.height = H;
+              c.getContext("2d").drawImage(imgT, 0, 0, W, H);
+              download(c.toDataURL("image/png"), fileNameBase(w.title) + "_transparent.png");
+              toast(t("toastPngTrans"));
+            };
+            imgT.onerror = function () { toast(t("toastOpenFail")); };
+            imgT.src = paintUrl;
+          });
         } else if (act === "file") {
           mergedPaintDataURL(w, function (paintUrl) {
             downloadExchange(makeExchangeData(w.title, w.message, w.wall, paintUrl || "", workLayerData(w)));
@@ -3257,6 +3348,15 @@
           compositeCanvas(1).toBlob(function (blob) {
             if (!blob) { exportPNG("graffiti"); return; }
             if (!shareBlob(blob, "graffiti.png", t("appTitle"))) { exportPNG("graffiti"); }
+          }, "image/png");
+        };
+        openModal("modal-share");
+      });
+      $("btn-share-png-trans").addEventListener("click", function () {
+        pendingShare = function () {
+          mergedPaintCanvas().toBlob(function (blob) {
+            if (!blob) { exportTransparentPNG("graffiti"); return; }
+            if (!shareBlob(blob, "graffiti_transparent.png", t("appTitle"))) { exportTransparentPNG("graffiti"); }
           }, "image/png");
         };
         openModal("modal-share");
