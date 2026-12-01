@@ -8,6 +8,12 @@
 
 企画：hb24a065-ui（AIと共同制作）
 
+## ▶ 今すぐ遊ぶ/PLAY
+
+**https://hb24a065-ui.github.io/-One-Graffiti-One-Message/**
+
+リンクを開けば、そのまま遊べます（インストール・ログイン不要）。
+
 ---
 
 ## 遊び方
@@ -91,6 +97,12 @@ Spray freely on a wall, add a title and a one-line message, and hand your piece 
 Received pieces open with their layers intact, so your friend can draw on top and pass it back: a graffiti relay.
 
 Planning: hb24a065-ui (co-created with AI)
+
+## ▶ Play now
+
+**https://hb24a065-ui.github.io/-One-Graffiti-One-Message/**
+
+Open the link and play — no install, no sign-up.
 
 ## How to play
 
