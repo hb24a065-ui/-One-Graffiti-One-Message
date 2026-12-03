@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>ワングラフィティ、ワンメッセージ 公開用ライト版</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,17 +15,19 @@
         var __t = localStorage.getItem("wgm_light_theme_v1");
         if (__t === "classic") document.documentElement.setAttribute("data-theme", "classic");
         var __l = localStorage.getItem("wgm_light_layout_v1");
-        document.documentElement.setAttribute("data-layout", __l === "illust" ? "illust" : "standard");
+        document.documentElement.setAttribute("data-layout", (__l === "illust" || __l === "focus" || __l === "phone") ? __l : "standard");
       } catch (e) { document.documentElement.setAttribute("data-layout", "standard"); }
     </script>
     <style>
       :root {
-        color-scheme: light dark;
+        /* 初期表示はライト固定：端末／ブラウザのダークモード設定には連動しない。
+           暗い見た目は「デザイン2（クラシック）」をユーザーが自分で選んだときだけ */
+        color-scheme: light;
         --bg: #e9e9e6;
         --panel: #f6f6f3;
         --panel-2: #ffffff;
         --ink: #1c1d20;
-        --ink-soft: #4c4f55;
+        --ink-soft: #3d4046;
         --line: #c9c9c2;
         --accent: #e8b400;
         --accent-ink: #1c1d20;
@@ -37,23 +39,6 @@
         --warn-ink: #5c4a08;
         --shadow: 0 10px 28px rgba(20, 20, 25, 0.16);
         --radius: 14px;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #141518;
-          --panel: #212227;
-          --panel-2: #282a30;
-          --ink: #f2f2ee;
-          --ink-soft: #b9bcc2;
-          --line: #3a3c42;
-          --accent: #ffd21f;
-          --pink: #ff5c8f;
-          --cyan: #3ec6e8;
-          --warn-bg: #38300f;
-          --warn-line: #8a7420;
-          --warn-ink: #ffe9a3;
-          --shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-        }
       }
       /* ---------- 旧デザイン（クラシック：ダーク・ストリート風） ---------- */
       :root[data-theme="classic"] {
@@ -104,7 +89,7 @@
       }
       .tpl-btn .tpl-ico { font-size: 1.35rem; line-height: 1.1; }
       .tpl-btn.selected { background: var(--ink); color: var(--bg); }
-      .tpl-note { font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; line-height: 1.7; }
+      .tpl-note { font-size: 0.87rem; color: var(--ink-soft); font-weight: 700; line-height: 1.7; }
       .phrase-row { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
       .phrase-row .glabel { font-size: 0.78rem; font-weight: 800; color: var(--ink-soft); }
       /* ---------- 設定 ---------- */
@@ -117,7 +102,17 @@
       .design-card.selected .dc-desc { color: var(--bg); opacity: 0.85; }
       .design-swatch { display: flex; gap: 0.3rem; }
       .design-swatch span { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid rgba(127,127,127,0.5); display: inline-block; }
-      .settings-label { font-size: 0.82rem; font-weight: 800; color: var(--ink-soft); margin-top: 0.9rem; }
+      .settings-label { font-size: 0.85rem; font-weight: 800; color: var(--ink-soft); margin-top: 0.9rem; }
+      /* ---------- 設定のグループ見出し（長い縦スクロールを区切る） ---------- */
+      .settings-group { border-top: 2px solid var(--line); margin-top: 1.15rem; padding-top: 0.35rem; }
+      .settings-group-title {
+        display: flex; align-items: center; gap: 0.5rem;
+        font-size: 1.02rem; font-weight: 800; margin: 0.35rem 0 0.1rem;
+      }
+      .settings-group-title::before {
+        content: ""; width: 0.55rem; height: 1.05rem; border-radius: 3px;
+        background: var(--accent); flex: none;
+      }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
       body {
@@ -358,15 +353,49 @@
       .toggle-row > span { font-weight: 700; font-size: 0.92rem; line-height: 1.5; }
       .toggle-btn { min-width: 4.4rem; flex: none; }
       .toggle-btn.on { background: var(--ink); color: var(--bg); }
+      /* ON/OFF系はスイッチ型に統一：ノブの位置と色で今の状態が一目で分かる */
+      .toggle-btn.switch {
+        position: relative; width: 4.3rem; min-width: 4.3rem; height: 2.25rem; min-height: 2.25rem;
+        border-radius: 999px; padding: 0 0.55rem; font-size: 0.7rem; letter-spacing: 0.03em;
+        text-align: right;
+      }
+      .toggle-btn.switch::after {
+        content: ""; position: absolute; top: 50%; left: 0.22rem;
+        width: 1.45rem; height: 1.45rem; transform: translateY(-50%);
+        border-radius: 50%; background: #9a9da3;
+        transition: left 0.18s ease, background-color 0.18s ease;
+      }
+      .toggle-btn.switch.on { background: var(--ink); color: var(--bg); text-align: left; }
+      .toggle-btn.switch.on::after { left: calc(100% - 1.67rem); background: var(--accent); }
+      @media (prefers-reduced-motion: reduce) { .toggle-btn.switch::after { transition: none; } }
       .toolbar {
         margin-top: 0.8rem; background: var(--panel); border: 2px solid var(--line);
         border-radius: var(--radius); padding: 0.8rem; display: flex; flex-direction: column; gap: 0.85rem;
       }
       .tool-row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-start; }
       .tool-group { display: flex; flex-direction: column; gap: 0.35rem; }
-      .tool-group > .glabel { font-size: 0.78rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.04em; }
-      .chip-row { display: flex; gap: 0.35rem; flex-wrap: wrap; }
-      .chip-row button { padding: 0.35rem 0.7rem; font-size: 0.88rem; }
+      .tool-group > .glabel { font-size: 0.86rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.03em; }
+      .chip-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+      .chip-row button { padding: 0.45rem 0.8rem; font-size: 0.92rem; }
+      /* ---------- スライダー＋数字入力（大きさ系はスライドと数字の両方で指定できる） ---------- */
+      .slider-row { display: flex; align-items: center; gap: 0.5rem; }
+      .slider-row input[type="range"] { flex: 1 1 auto; min-width: 0; width: auto; }
+      .num-input {
+        width: 4.6rem; flex: none; font-family: inherit; font-weight: 800; font-size: 0.95rem;
+        text-align: right; border: 2px solid var(--line); border-radius: 9px;
+        padding: 0.35rem 0.4rem; background: var(--panel-2); color: var(--ink); min-height: 2.5rem;
+      }
+      .num-input:focus-visible { outline: 3px solid var(--cyan); outline-offset: 1px; border-color: var(--ink); }
+      .num-unit { font-size: 0.82rem; font-weight: 800; color: var(--ink-soft); flex: none; min-width: 1.1rem; }
+      .layer-row-item .num-input { width: 4.3rem; }
+      .density-row .num-input { width: 4.6rem; }
+      :root[data-layout="phone"] .num-input { min-height: 2.75rem; }
+      @media (max-width: 560px) {
+        .toolbar .tool-group[style] { min-width: 0 !important; max-width: none !important; }
+        .screen-head { gap: 0.45rem; }
+        .screen-head .layout-switch { max-width: 100%; overflow-x: auto; }
+        .density-row { flex-wrap: wrap; }
+      }
       .swatches { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; max-width: 460px; }
       .swatch {
         width: 2.3rem; height: 2.3rem; min-height: 2.3rem; border-radius: 50%;
@@ -395,7 +424,7 @@
       .stencil-panel { display: none; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
       .stencil-panel.open { display: flex; animation: screenIn 0.25s ease both; }
       .stencil-panel input[type="text"] { max-width: 320px; }
-      .stencil-hint { font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; }
+      .stencil-hint { font-size: 0.87rem; color: var(--ink-soft); font-weight: 700; }
       .shape-btn { font-size: 1.25rem; padding: 0.3rem 0.65rem; }
       .draw-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.8rem; align-items: center; }
       .draw-actions .primary { margin-left: auto; }
@@ -406,7 +435,7 @@
         flex-basis: 100%; display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;
         border-bottom: 1px solid var(--line); padding-bottom: 0.55rem;
       }
-      .quick-palette .glabel { font-size: 0.78rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.04em; }
+      .quick-palette .glabel { font-size: 0.85rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.03em; }
       .quick-current {
         width: 2.15rem; height: 2.15rem; min-height: 2.15rem; border-radius: 9px; flex: none;
         border: 2px solid var(--ink); padding: 0; cursor: default;
@@ -459,7 +488,7 @@
         display: inline-flex; align-items: center; gap: 0.3rem;
         background: var(--panel); border: 2px solid var(--line); border-radius: 999px; padding: 0.22rem;
       }
-      .layout-switch .glabel { font-size: 0.78rem; font-weight: 800; color: var(--ink-soft); padding-left: 0.45rem; }
+      .layout-switch .glabel { font-size: 0.84rem; font-weight: 800; color: var(--ink-soft); padding-left: 0.45rem; }
       .layout-switch button { border: none; box-shadow: none; border-radius: 999px; padding: 0.32rem 0.75rem; font-size: 0.88rem; background: transparent; }
       .layout-switch button.selected { background: var(--ink); color: var(--bg); }
       .layout-mock { height: 58px; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); padding: 6px; display: flex; gap: 5px; }
@@ -478,7 +507,7 @@
       .tool-rail { display: none; }
       .rail-btn {
         display: flex; flex-direction: column; align-items: center; gap: 0.12rem;
-        padding: 0.5rem 0.15rem; font-size: 0.66rem; line-height: 1.25; width: 100%;
+        padding: 0.55rem 0.15rem; font-size: 0.74rem; line-height: 1.3; width: 100%;
         overflow-wrap: anywhere; text-align: center;
       }
       .rail-btn .rail-ico { font-size: 1.2rem; line-height: 1.1; }
@@ -516,7 +545,265 @@
         :root[data-layout="illust"] .toolbar { grid-column: 1 / -1; position: static; max-height: none; overflow-y: visible; }
         :root[data-layout="illust"] #stage-wrap { height: min(56vh, 520px); }
         :root[data-layout="illust"] .tool-rail { top: 0.5rem; padding: 0.4rem 0.25rem; }
-        .rail-btn { font-size: 0.6rem; padding: 0.45rem 0.1rem; }
+        .rail-btn { font-size: 0.68rem; padding: 0.5rem 0.1rem; }
+      }
+
+      /* ---------- 配置3：集中（コンテキストバー＋キャンバス最大） ----------
+         Photoshopのコンテキストタスクバーの型：選んでいるモードに合わせて
+         上部バーの中身が入れ替わり、必要な操作だけがバーの中に出る。
+         戻す／進む／缶をふる／保存はどのモードでも常駐。
+         Canvaの「必要なパネルだけ開く」考え方で、下のパネルは
+         1つだけ開くアコーディオン式にし、初期状態は全部たたんで壁を最大化する。 */
+      .mock-focus { flex-direction: column; }
+      .mock-focus .mk-topbar { height: 10px; }
+      .mock-focus .mk-canvas { flex: 1; }
+      /* 配置3専用要素は他の配置では出さない */
+      .focus-only { display: none !important; }
+      :root[data-layout="focus"] div.focus-only { display: block !important; }
+      :root[data-layout="focus"] button.focus-only { display: flex !important; }
+      :root[data-layout="focus"] .fctx-section button.locked { background: var(--danger); color: #fff; border-color: var(--ink); }
+      :root[data-layout="focus"] #screen-draw .wrap { max-width: 1500px; padding-top: 0.6rem; }
+      :root[data-layout="focus"] .screen-head { margin-bottom: 0.5rem; }
+      :root[data-layout="focus"] .caution-banner { padding: 0.35rem 0.6rem; font-size: 0.78rem; margin-bottom: 0.45rem; }
+      :root[data-layout="focus"] .draw-workspace { display: flex; flex-direction: column; gap: 0.45rem; }
+      /* --- コンテキストバー本体（旧ツールレールを拡張） --- */
+      :root[data-layout="focus"] .tool-rail {
+        display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.35rem;
+        background: var(--panel); border: 2px solid var(--ink); border-radius: 16px;
+        padding: 0.35rem 0.45rem; position: sticky; top: 0.35rem; z-index: 8; box-shadow: var(--shadow);
+      }
+      :root[data-layout="focus"] .rail-btn {
+        width: auto; flex-direction: row; gap: 0.35rem; min-height: 2.75rem;
+        padding: 0.45rem 0.75rem; font-size: 0.85rem; font-weight: 800; border-radius: 999px;
+      }
+      :root[data-layout="focus"] .rail-btn .rail-ico { font-size: 1.05rem; }
+      /* 選択中モードは「黒地＋アクセントの下線」で迷わないようにする */
+      :root[data-layout="focus"] .rail-btn.selected {
+        background: var(--ink); color: var(--bg); border-color: var(--ink);
+        box-shadow: inset 0 -4px 0 var(--accent), 2px 2px 0 rgba(20,20,25,0.25);
+      }
+      :root[data-layout="focus"] .rail-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 1px; }
+      :root[data-layout="focus"] .rail-sep { width: 2px; height: 1.7rem; margin: 0 0.2rem; flex: none; }
+      :root[data-layout="focus"] .rail-save { margin-left: auto; background: var(--accent); color: var(--accent-ink); border-color: var(--ink); }
+      /* --- モード連動のコンテキスト帯（バーの2段目） --- */
+      :root[data-layout="focus"] .focus-ctx {
+        flex-basis: 100%; border-top: 1px solid var(--line); padding-top: 0.35rem; min-width: 0;
+      }
+      .fctx-section { display: none; }
+      :root[data-layout="focus"] .fctx-section {
+        align-items: center; gap: 0.55rem; flex-wrap: nowrap;
+        overflow-x: auto; overflow-y: hidden; padding-bottom: 0.15rem;
+        scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+      }
+      :root[data-layout="focus"] .focus-ctx[data-mode="spray"] .fctx-section[data-fctx="spray"],
+      :root[data-layout="focus"] .focus-ctx[data-mode="text"] .fctx-section[data-fctx="text"],
+      :root[data-layout="focus"] .focus-ctx[data-mode="shape"] .fctx-section[data-fctx="shape"],
+      :root[data-layout="focus"] .focus-ctx[data-mode="move"] .fctx-section[data-fctx="move"] { display: flex; }
+      .fctx-label { font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); flex: none; letter-spacing: 0.02em; }
+      .fctx-group { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; }
+      .fctx-sep { width: 1px; height: 1.6rem; background: var(--line); flex: none; }
+      .fctx-section .slider-row { gap: 0.4rem; }
+      .fctx-section input[type="range"] { width: 104px; flex: none; }
+      .fctx-section .num-input { width: 4.2rem; min-height: 2.75rem; }
+      .fctx-section button { min-height: 2.75rem; }
+      .fctx-section .chip-row { flex-wrap: nowrap; }
+      .fctx-section .chip-row button { white-space: nowrap; padding: 0.45rem 0.7rem; font-size: 0.88rem; }
+      .f-swatch {
+        width: 2.5rem; height: 2.5rem; min-height: 2.5rem; border-radius: 50%; flex: none;
+        border: 3px solid rgba(0,0,0,0.25); padding: 0; position: relative; overflow: hidden;
+        box-shadow: inset 0 -4px 6px rgba(0,0,0,0.18);
+      }
+      .f-swatch.selected { border-color: var(--ink); outline: 3px solid var(--accent); outline-offset: 1px; }
+      .f-glitter::after {
+        content: "✦ ✧"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        font-size: 0.5rem; color: rgba(255,255,255,0.95); text-shadow: 0 0 3px rgba(255,255,255,0.9); letter-spacing: 1px;
+        animation: glitterTwinkle 1.6s ease-in-out infinite alternate; pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) { .f-glitter::after { animation: none; } }
+      .f-current {
+        width: 2.5rem; height: 2.5rem; min-height: 2.5rem; border-radius: 9px; flex: none;
+        border: 2px solid var(--ink); padding: 0; cursor: default;
+        box-shadow: inset 0 -4px 6px rgba(0,0,0,0.18);
+      }
+      .fctx-text-input {
+        width: 230px; flex: 0 1 250px; min-width: 150px; min-height: 2.75rem;
+        font-family: inherit; font-size: 0.95rem; font-weight: 700;
+        border: 2px solid var(--line); border-radius: 10px; padding: 0.45rem 0.6rem;
+        background: var(--panel-2); color: var(--ink);
+      }
+      .fctx-text-input:focus-visible { outline: 3px solid var(--cyan); outline-offset: 1px; border-color: var(--ink); }
+      .f-phrase { white-space: nowrap; padding: 0.4rem 0.65rem; font-size: 0.85rem; }
+      .fctx-shape-btn { font-size: 1.2rem; min-width: 2.75rem; padding: 0.35rem 0.55rem; }
+      .fctx-zoom-label { font-weight: 800; font-size: 0.9rem; min-width: 3.2rem; text-align: center; flex: none; }
+      .fctx-hint { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+      /* ズームは移動モードのコンテキスト帯に集約するので、独立ドックは配置3では畳む */
+      :root[data-layout="focus"] .zoom-dock, :root[data-layout="focus"] .zoom-show { display: none !important; }
+      /* 壁をさらに大きく：余白を詰めて表示領域を広げる */
+      :root[data-layout="focus"] #stage-wrap { height: min(82vh, 780px); }
+      :root[data-layout="focus"] .draw-actions { padding: 0.45rem 0.55rem; margin-top: 0.45rem; }
+      :root[data-layout="focus"] .quick-palette { padding-bottom: 0.4rem; }
+      :root[data-layout="focus"] #screen-draw.ui-hidden #stage-wrap { height: min(88vh, 860px); }
+      /* --- 下部パネル：1つだけ開くアコーディオン（タブ式） --- */
+      .focus-panel-tabs { display: none; }
+      :root[data-layout="focus"] .focus-panel-tabs {
+        display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center;
+        background: var(--panel); border: 2px solid var(--line); border-radius: 999px;
+        padding: 0.3rem 0.4rem;
+      }
+      .focus-panel-tabs .glabel { font-size: 0.82rem; font-weight: 800; color: var(--ink-soft); padding-left: 0.4rem; }
+      .focus-panel-tabs button { border-radius: 999px; min-height: 2.75rem; padding: 0.45rem 0.85rem; font-size: 0.88rem; }
+      .focus-panel-tabs button.selected { background: var(--ink); color: var(--bg); }
+      :root[data-layout="focus"] .toolbar {
+        margin-top: 0; display: flex; flex-direction: column; gap: 0.7rem; padding: 0.7rem;
+      }
+      :root[data-layout="focus"] .toolbar[data-focus-open="none"] { display: none; }
+      :root[data-layout="focus"] .toolbar[data-focus-open="wall"] [data-focus-cat]:not([data-focus-cat="wall"]),
+      :root[data-layout="focus"] .toolbar[data-focus-open="color"] [data-focus-cat]:not([data-focus-cat="color"]),
+      :root[data-layout="focus"] .toolbar[data-focus-open="layers"] [data-focus-cat]:not([data-focus-cat="layers"]),
+      :root[data-layout="focus"] .toolbar[data-focus-open="brush"] [data-focus-cat]:not([data-focus-cat="brush"]) { display: none !important; }
+      :root[data-layout="focus"] .toolbar .tool-group[style] { min-width: 0 !important; max-width: none !important; }
+      :root[data-layout="focus"] .layer-panel { min-width: 0; }
+      :root[data-layout="focus"] .swatches, :root[data-layout="focus"] .glitter-swatches { max-width: none; }
+      @media (max-width: 640px) {
+        :root[data-layout="focus"] #stage-wrap { height: min(68vh, 620px); }
+        :root[data-layout="focus"] .tool-rail { border-radius: 14px; top: 0.3rem; }
+        :root[data-layout="focus"] .rail-btn { padding: 0.45rem 0.6rem; font-size: 0.8rem; }
+        :root[data-layout="focus"] .rail-save { margin-left: 0; }
+        :root[data-layout="focus"] .focus-panel-tabs { border-radius: var(--radius); }
+        :root[data-layout="focus"] .focus-panel-tabs button { flex: 1 1 40%; }
+      }
+
+      /* ---------- 端末選択（初回モーダル／設定） ---------- */
+      .device-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 0.8rem; }
+      @media (max-width: 480px) { .device-grid { grid-template-columns: 1fr; } }
+      .device-choice {
+        display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+        padding: 1.1rem 0.8rem; min-height: 7.5rem; text-align: center; border-radius: var(--radius);
+      }
+      .device-choice .dv-ico { font-size: 2.2rem; line-height: 0; display: inline-flex; }
+      .device-choice .dv-name { font-weight: 800; font-size: 1.12rem; }
+      .device-choice .dv-desc { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.6; font-weight: 500; }
+      .device-choice.selected { background: var(--ink); color: var(--bg); }
+      .device-choice.selected .dv-desc { color: var(--bg); opacity: 0.85; }
+      /* ---------- 配置4：スマホ専用（縦画面・片手／親指） ----------
+         壁は上寄りに大きく、編集バーは壁の直下に固定。
+         道具は下部ボトムシートにまとめ、タブ（道具／レイヤー／その他）で
+         切り替えるので、縦スクロールに頼らず全部に届く。 */
+      .mock-phone { flex-direction: column; }
+      .mock-phone .mk-sheet { height: 14px; }
+      .phone-sheet-tabs { display: none; }
+      .phone-wide-hint { display: none; }
+      :root[data-layout="phone"] #screen-draw .wrap { max-width: 760px; padding-left: 0.6rem; padding-right: 0.6rem; }
+      :root[data-layout="phone"] .draw-workspace { display: flex; flex-direction: column; gap: 0.5rem; }
+      :root[data-layout="phone"] .tool-rail { display: none !important; }
+      :root[data-layout="phone"] .caution-banner { padding: 0.4rem 0.6rem; font-size: 0.78rem; margin-bottom: 0.5rem; }
+      :root[data-layout="phone"] #stage-wrap { height: min(46vh, 430px); border-width: 2px; }
+      :root[data-layout="phone"] .screen-head { gap: 0.4rem; margin-bottom: 0.6rem; }
+      :root[data-layout="phone"] .screen-head h2 { font-size: 1.15rem; }
+      :root[data-layout="phone"] .layout-switch { max-width: 100%; overflow-x: auto; }
+      /* ズームはピンチ中心：ドックは小さく端に寄せる */
+      :root[data-layout="phone"] .zoom-dock { padding: 0.3rem 0.45rem; gap: 0.3rem; margin-bottom: 0.45rem; }
+      :root[data-layout="phone"] .zoom-dock .glabel { display: none; }
+      :root[data-layout="phone"] .zoom-dock button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.3rem 0.5rem; }
+      :root[data-layout="phone"] .zoom-dock .zlabel { min-width: 3rem; font-size: 0.85rem; }
+      /* 壁の直下の固定バー：親指で届く大きさに */
+      :root[data-layout="phone"] .draw-actions {
+        gap: 0.45rem; padding: 0.55rem; bottom: 0.35rem;
+        padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px));
+      }
+      :root[data-layout="phone"] .draw-actions button { min-height: 2.75rem; padding: 0.5rem 0.8rem; font-size: 0.95rem; }
+      :root[data-layout="phone"] .draw-actions .primary { margin-left: 0; }
+      :root[data-layout="phone"] .q-swatch, :root[data-layout="phone"] .q-glitter,
+      :root[data-layout="phone"] .quick-current { width: 2.75rem; height: 2.75rem; min-height: 2.75rem; }
+      /* ボトムシートのタブ */
+      :root[data-layout="phone"] .phone-sheet-tabs {
+        display: flex; gap: 0.35rem; margin-top: 0.55rem;
+        background: var(--panel); border: 2px solid var(--line); border-bottom: none;
+        border-radius: var(--radius) var(--radius) 0 0; padding: 0.45rem 0.5rem 0;
+        position: sticky; top: 0; z-index: 6;
+      }
+      .phone-sheet-tabs button {
+        flex: 1; min-height: 2.75rem; border-radius: 10px 10px 0 0; border-bottom: none;
+        font-size: 0.92rem; padding: 0.5rem 0.3rem;
+      }
+      .phone-sheet-tabs button.selected { background: var(--ink); color: var(--bg); }
+      /* ボトムシート本体 */
+      :root[data-layout="phone"] .toolbar {
+        margin-top: 0; border-radius: 0 0 var(--radius) var(--radius);
+        max-height: 52vh; overflow-y: auto; overscroll-behavior: contain;
+        padding: 0.7rem; gap: 0.7rem;
+      }
+      :root[data-layout="phone"] .toolbar button { min-height: 2.75rem; }
+      :root[data-layout="phone"] .toolbar .swatch, :root[data-layout="phone"] .toolbar .glitter-swatch {
+        width: 2.75rem; height: 2.75rem; min-height: 2.75rem;
+      }
+      :root[data-layout="phone"] .toolbar .tpl-btn { min-height: 3.2rem; }
+      :root[data-layout="phone"] .toolbar[data-phone-tab="tools"] [data-phone-cat="layers"],
+      :root[data-layout="phone"] .toolbar[data-phone-tab="tools"] [data-phone-cat="more"],
+      :root[data-layout="phone"] .toolbar[data-phone-tab="layers"] [data-phone-cat="tools"],
+      :root[data-layout="phone"] .toolbar[data-phone-tab="layers"] [data-phone-cat="more"],
+      :root[data-layout="phone"] .toolbar[data-phone-tab="more"] [data-phone-cat="tools"],
+      :root[data-layout="phone"] .toolbar[data-phone-tab="more"] [data-phone-cat="layers"] { display: none !important; }
+      :root[data-layout="phone"] .layer-panel { min-width: 0; }
+      :root[data-layout="phone"] .swatches, :root[data-layout="phone"] .glitter-swatches { max-width: none; }
+      /* 横画面・タブレット幅では配置2などへの切替を案内（崩れ防止） */
+      @media (min-width: 820px) {
+        :root[data-layout="phone"] .phone-wide-hint {
+          display: block; background: var(--warn-bg); border: 2px solid var(--warn-line); color: var(--warn-ink);
+          border-radius: 10px; padding: 0.5rem 0.8rem; font-size: 0.85rem; font-weight: 700; line-height: 1.6; margin-bottom: 0.6rem;
+        }
+        :root[data-layout="phone"] #screen-draw .wrap { max-width: 1060px; }
+        :root[data-layout="phone"] #stage-wrap { height: min(58vh, 540px); }
+        :root[data-layout="phone"] .toolbar { max-height: none; overflow-y: visible; }
+      }
+      @media (orientation: landscape) and (max-height: 500px) {
+        :root[data-layout="phone"] #stage-wrap { height: min(62vh, 430px); }
+      }
+
+      /* ---------- 操作UIの表示／非表示（集中モード） ---------- */
+      #screen-draw.ui-hidden .toolbar,
+      #screen-draw.ui-hidden .draw-actions,
+      #screen-draw.ui-hidden .zoom-dock,
+      #screen-draw.ui-hidden .zoom-show,
+      #screen-draw.ui-hidden .tool-rail,
+      #screen-draw.ui-hidden .focus-panel-tabs,
+      #screen-draw.ui-hidden .phone-sheet-tabs,
+      #screen-draw.ui-hidden .phone-wide-hint,
+      #screen-draw.ui-hidden .caution-banner { display: none !important; }
+      #screen-draw.ui-hidden #stage-wrap { height: min(80vh, 720px); }
+      .ui-show-btn {
+        position: fixed; right: 1rem; bottom: 1rem; z-index: 45; display: none;
+        box-shadow: var(--shadow); border-radius: 999px; padding: 0.65rem 1.2rem;
+      }
+      #screen-draw.ui-hidden .ui-show-btn { display: block; }
+      /* ---------- パネルごとの折りたたみ ---------- */
+      .panel-toggle {
+        min-height: 1.9rem; padding: 0.1rem 0.55rem; font-size: 0.78rem;
+        border-radius: 999px; margin-left: 0.45rem; vertical-align: middle;
+      }
+      .tool-group.collapsed > *:not(.glabel):not(.panel-toggle),
+      .layer-panel.collapsed > *:not(.glabel):not(.panel-toggle) { display: none !important; }
+      .quick-palette.collapsed > *:not(:first-child):not(.panel-toggle) { display: none !important; }
+      .quick-palette .panel-toggle { margin-left: auto; }
+
+      /* ---------- 共通デザイン言語（配置1〜4で同じ見た目・同じ操作感） ----------
+         グループ見出し（glabel）の書式とチップの大きさは、どの配置に
+         出てきても同じにする。配置ごとの骨格（縦積み／レール／
+         コンテキストバー／ボトムシート）は個性としてそのまま残す。 */
+      .tool-group > .glabel, .zoom-dock .glabel, .layout-switch .glabel,
+      .quick-palette .glabel, .fctx-label, .focus-panel-tabs .glabel,
+      .layer-panel > .glabel, .phrase-row .glabel {
+        font-size: 0.85rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.03em;
+      }
+      .toolbar .chip-row button { min-height: 2.5rem; }
+      /* 配置4の大きなタップ領域の分かりやすさを、狭い画面の他配置にも広げる */
+      @media (max-width: 640px) {
+        :root:not([data-layout="phone"]) .draw-actions button { min-height: 2.75rem; }
+        :root:not([data-layout="phone"]) .draw-actions .q-swatch,
+        :root:not([data-layout="phone"]) .draw-actions .q-glitter,
+        :root:not([data-layout="phone"]) .draw-actions .quick-current {
+          width: 2.6rem; height: 2.6rem; min-height: 2.6rem;
+        }
       }
 
       /* ---------- gallery / exchange ---------- */
@@ -684,7 +971,10 @@
             <span class="glabel" data-i18n="layoutLabel">配置</span>
             <button data-layout-btn="standard" class="selected" data-i18n="layout1Short">配置1</button>
             <button data-layout-btn="illust" data-i18n="layout2Short">配置2</button>
+            <button data-layout-btn="focus" data-i18n="layout3Short">配置3</button>
+            <button data-layout-btn="phone" data-i18n="layout4Short">配置4</button>
           </div>
+          <button class="ghost" data-ui-toggle data-i18n="uiHide">操作を隠す</button>
           <div class="spacer"></div>
           <button class="ghost" id="btn-draw-png" data-i18n="pngSave">PNGで保存</button>
           <button class="ghost" id="btn-draw-png-trans" data-i18n="pngSaveTrans">透過PNGで保存</button>
@@ -692,6 +982,8 @@
         </div>
 
         <div class="caution-banner" data-i18n-html="cautionBanner">誰かを傷つける表現・宗教や政治の主張・<br />テロを肯定する内容は描かないでください。<br />実在の壁への落書きは犯罪です。ゲームの中だけで楽しもう。</div>
+
+        <div class="phone-wide-hint" data-i18n-html="phoneWideHint">配置4はスマホの縦画面向けです。<br />横幅の広い画面では、配置2（イラストツール風）がおすすめです。</div>
 
         <div class="draw-workspace">
         <div class="tool-rail" id="tool-rail" aria-label="Tools">
@@ -703,6 +995,69 @@
           <button class="rail-btn" id="rail-undo"><span class="rail-ico">↩</span><span data-i18n="undoShort">戻す</span></button>
           <button class="rail-btn" id="rail-redo"><span class="rail-ico">↪</span><span data-i18n="redoShort">進む</span></button>
           <button class="rail-btn" id="rail-shake"><span class="rail-ico">≋</span><span data-i18n="shake">缶を振る</span></button>
+          <button class="rail-btn rail-save focus-only" id="rail-save"><span class="rail-ico">▣</span><span data-i18n="saveWork">作品を保存</span></button>
+          <!-- 配置3専用：モード連動コンテキスト帯（中身は本物の操作と連動する） -->
+          <div class="focus-ctx focus-only" id="focus-ctx" data-mode="spray">
+            <div class="fctx-section" data-fctx="spray">
+              <span class="fctx-group"><span class="fctx-label" data-i18n="color">色</span><span class="f-current" id="focus-current" aria-hidden="true"></span><span class="chip-row" id="focus-colors" style="gap:0.3rem;"></span></span>
+              <span class="fctx-sep"></span>
+              <span class="fctx-group"><span class="fctx-label" data-i18n="cap">キャップ（吹き方）</span><span class="chip-row" id="focus-caps">
+                <button data-fcap="skinny" data-i18n="capSkinny">細キャップ</button>
+                <button data-fcap="standard" class="selected" data-i18n="capStandard">標準キャップ</button>
+                <button data-fcap="fat" data-i18n="capFat">太キャップ</button>
+                <button data-fcap="wide" data-i18n="capWide">ワイド</button>
+              </span></span>
+              <span class="fctx-sep"></span>
+              <span class="fctx-group"><span class="fctx-label" data-i18n="size">太さ</span><span class="slider-row">
+                <input type="range" id="focus-size" min="4" max="60" step="1" value="22" data-i18n-aria="size" aria-label="太さ" />
+                <input type="number" class="num-input" id="focus-size-num" min="4" max="60" step="1" value="22" inputmode="numeric" data-i18n-aria="size" aria-label="太さ" />
+              </span></span>
+              <span class="fctx-sep"></span>
+              <span class="fctx-group"><span class="fctx-label" data-i18n="densityLabel">色の付きやすさ</span><span class="slider-row">
+                <input type="range" class="density-slider" id="focus-density" min="50" max="150" step="10" value="100" data-i18n-aria="densityLabel" aria-label="色の付きやすさ" />
+                <input type="number" class="num-input density-num" id="focus-density-num" min="50" max="150" step="10" value="100" inputmode="numeric" data-i18n-aria="densityLabel" aria-label="色の付きやすさ" />
+                <span class="num-unit">%</span>
+              </span></span>
+            </div>
+            <div class="fctx-section" data-fctx="text">
+              <span class="fctx-group"><span class="fctx-label" data-i18n="mText">文字ステンシル</span><input type="text" class="fctx-text-input" id="focus-text" maxlength="24" data-i18n-ph="stencilTextPh" placeholder="吹き付けたい一言（例：ありがとう）" /></span>
+              <span class="fctx-sep"></span>
+              <span class="fctx-group"><span class="fctx-label" data-i18n="textSize">文字の大きさ</span><span class="slider-row">
+                <input type="range" id="focus-text-size" min="40" max="200" step="1" value="110" data-i18n-aria="textSize" aria-label="文字の大きさ" />
+                <input type="number" class="num-input" id="focus-text-size-num" min="40" max="200" step="1" value="110" inputmode="numeric" data-i18n-aria="textSize" aria-label="文字の大きさ" />
+                <span class="num-unit">px</span>
+              </span></span>
+              <span class="fctx-sep"></span>
+              <span class="fctx-group"><span class="fctx-label" data-i18n="phraseLabel">一言のお手本：</span><span class="chip-row" id="focus-phrases" style="gap:0.3rem;"></span></span>
+            </div>
+            <div class="fctx-section" data-fctx="shape">
+              <span class="fctx-group"><span class="fctx-label" data-i18n="mShape">形ステンシル</span><span class="chip-row" id="focus-shapes" style="gap:0.3rem;">
+                <button class="fctx-shape-btn selected" data-fshape="star" aria-label="Star">★</button>
+                <button class="fctx-shape-btn" data-fshape="heart" aria-label="Heart">♥</button>
+                <button class="fctx-shape-btn" data-fshape="bolt" aria-label="Bolt">⚡</button>
+                <button class="fctx-shape-btn" data-fshape="crown" aria-label="Crown">♛</button>
+                <button class="fctx-shape-btn" data-fshape="smile" aria-label="Smile">☺</button>
+                <button class="fctx-shape-btn" data-fshape="note" aria-label="Note">♪</button>
+              </span></span>
+              <span class="fctx-sep"></span>
+              <span class="fctx-group"><span class="fctx-label" data-i18n="shapeSize">形の大きさ</span><span class="slider-row">
+                <input type="range" id="focus-shape-size" min="50" max="320" step="1" value="170" data-i18n-aria="shapeSize" aria-label="形の大きさ" />
+                <input type="number" class="num-input" id="focus-shape-size-num" min="50" max="320" step="1" value="170" inputmode="numeric" data-i18n-aria="shapeSize" aria-label="形の大きさ" />
+                <span class="num-unit">px</span>
+              </span></span>
+            </div>
+            <div class="fctx-section" data-fctx="move">
+              <span class="fctx-group"><span class="fctx-label" data-i18n="zoomCtl">拡大・縮小</span>
+                <button id="focus-zoom-out" data-i18n-aria="zoomOutAria" aria-label="縮小">−</button>
+                <span class="fctx-zoom-label" id="focus-zoom-label">100%</span>
+                <button id="focus-zoom-in" data-i18n-aria="zoomInAria" aria-label="拡大">＋</button>
+                <button id="focus-zoom-fit" data-i18n="zoomFit">全体</button>
+                <button id="focus-zoom-lock" data-zoom-lock aria-pressed="false" data-i18n="zoomLockDo">ロックする</button>
+              </span>
+              <span class="fctx-sep"></span>
+              <span class="fctx-hint" data-i18n="fMoveHint">ドラッグで移動 ／ ピンチ・ホイールで拡大</span>
+            </div>
+          </div>
         </div>
         <div class="draw-main">
         <div class="zoom-dock" id="zoom-dock">
@@ -750,7 +1105,19 @@
         </div>
         </div><!-- /draw-main -->
 
-        <div class="toolbar">
+        <div class="focus-panel-tabs" id="focus-tabs" role="tablist" aria-label="Panels">
+          <span class="glabel" data-i18n="fPanelsLabel">パネル</span>
+          <button data-focus-tab-btn="wall" aria-selected="false" data-i18n="fTabWall">壁・テンプレ</button>
+          <button data-focus-tab-btn="color" aria-selected="false" data-i18n="fTabColor">色・ラメ</button>
+          <button data-focus-tab-btn="layers" aria-selected="false" data-i18n="fTabLayers">レイヤー</button>
+          <button data-focus-tab-btn="brush" aria-selected="false" data-i18n="fTabBrush">筆・缶・仕上げ</button>
+        </div>
+        <div class="phone-sheet-tabs" id="phone-tabs" role="tablist" aria-label="Tools">
+          <button data-phone-tab-btn="tools" class="selected" data-i18n="phoneTabTools">道具</button>
+          <button data-phone-tab-btn="layers" data-i18n="phoneTabLayers">レイヤー</button>
+          <button data-phone-tab-btn="more" data-i18n="phoneTabMore">その他</button>
+        </div>
+        <div class="toolbar" id="toolbar" data-phone-tab="tools" data-focus-open="none">
           <div class="tool-row">
             <div class="tool-group">
               <span class="glabel" data-i18n="mode">モード</span>
@@ -778,9 +1145,13 @@
               <span class="glabel" data-i18n="phraseLabel">一言のお手本：</span>
             </div>
             <input type="text" id="stencil-text" maxlength="24" data-i18n-ph="stencilTextPh" placeholder="吹き付けたい一言（例：ありがとう）" />
-            <div class="tool-group" style="min-width:150px;flex:1;max-width:230px;">
+            <div class="tool-group" style="min-width:200px;flex:1;max-width:300px;">
               <span class="glabel" data-i18n="textSize">文字の大きさ</span>
-              <input type="range" id="stencil-size" min="40" max="200" value="110" />
+              <div class="slider-row">
+                <input type="range" id="stencil-size" min="40" max="200" step="1" value="110" data-i18n-aria="textSize" aria-label="文字の大きさ" />
+                <input type="number" class="num-input" id="stencil-size-num" min="40" max="200" step="1" value="110" inputmode="numeric" data-i18n-aria="textSize" aria-label="文字の大きさ" />
+                <span class="num-unit">px</span>
+              </div>
             </div>
             <span class="stencil-hint" data-i18n="stencilHint">壁をタップ／クリックした場所に吹き付けます</span>
           </div>
@@ -794,9 +1165,13 @@
               <button class="shape-btn" data-shape="smile" aria-label="Smile">☺</button>
               <button class="shape-btn" data-shape="note" aria-label="Note">♪</button>
             </div>
-            <div class="tool-group" style="min-width:150px;flex:1;max-width:230px;">
+            <div class="tool-group" style="min-width:200px;flex:1;max-width:300px;">
               <span class="glabel" data-i18n="shapeSize">形の大きさ</span>
-              <input type="range" id="shape-size" min="50" max="320" value="170" />
+              <div class="slider-row">
+                <input type="range" id="shape-size" min="50" max="320" step="1" value="170" data-i18n-aria="shapeSize" aria-label="形の大きさ" />
+                <input type="number" class="num-input" id="shape-size-num" min="50" max="320" step="1" value="170" inputmode="numeric" data-i18n-aria="shapeSize" aria-label="形の大きさ" />
+                <span class="num-unit">px</span>
+              </div>
             </div>
             <span class="stencil-hint" data-i18n="stencilHint">壁をタップ／クリックした場所に吹き付けます</span>
           </div>
@@ -849,16 +1224,18 @@
               <div class="layer-row-item active" data-layer-item="1">
                 <button data-layer-select="1" class="selected" data-i18n="layer1">レイヤー1</button>
                 <span class="glabel" data-i18n="opacityLabel">透明度</span>
-                <input type="range" data-layer-opacity="1" min="10" max="100" step="5" value="100" aria-label="Layer 1 opacity" />
-                <span class="oval" data-layer-oval="1">100%</span>
+                <input type="range" data-layer-opacity="1" min="10" max="100" step="5" value="100" data-i18n-aria="opacityLabel" aria-label="透明度" />
+                <input type="number" class="num-input" data-layer-num="1" min="10" max="100" step="5" value="100" inputmode="numeric" data-i18n-aria="opacityLabel" aria-label="透明度" />
+                <span class="num-unit">%</span>
                 <button data-layer-vis="1" aria-pressed="true" data-i18n="layerShown">表示中</button>
                 <button data-layer-clear="1" data-i18n="layerClear">消す</button>
               </div>
               <div class="layer-row-item" data-layer-item="2">
                 <button data-layer-select="2" data-i18n="layer2">レイヤー2</button>
                 <span class="glabel" data-i18n="opacityLabel">透明度</span>
-                <input type="range" data-layer-opacity="2" min="10" max="100" step="5" value="100" aria-label="Layer 2 opacity" />
-                <span class="oval" data-layer-oval="2">100%</span>
+                <input type="range" data-layer-opacity="2" min="10" max="100" step="5" value="100" data-i18n-aria="opacityLabel" aria-label="透明度" />
+                <input type="number" class="num-input" data-layer-num="2" min="10" max="100" step="5" value="100" inputmode="numeric" data-i18n-aria="opacityLabel" aria-label="透明度" />
+                <span class="num-unit">%</span>
                 <button data-layer-vis="2" aria-pressed="true" data-i18n="layerShown">表示中</button>
                 <button data-layer-clear="2" data-i18n="layerClear">消す</button>
               </div>
@@ -876,13 +1253,20 @@
                 <button data-cap="wide" data-i18n="capWide">ワイド</button>
               </div>
             </div>
-            <div class="tool-group" style="min-width:160px;flex:1;max-width:260px;">
+            <div class="tool-group" style="min-width:210px;flex:1;max-width:320px;">
               <span class="glabel" data-i18n="size">太さ</span>
-              <input type="range" id="size-slider" min="4" max="60" value="22" />
+              <div class="slider-row">
+                <input type="range" id="size-slider" min="4" max="60" step="1" value="22" data-i18n-aria="size" aria-label="太さ" />
+                <input type="number" class="num-input" id="size-num" min="4" max="60" step="1" value="22" inputmode="numeric" data-i18n-aria="size" aria-label="太さ" />
+              </div>
             </div>
-            <div class="tool-group" style="min-width:170px;flex:1;max-width:280px;">
+            <div class="tool-group" style="min-width:220px;flex:1;max-width:340px;">
               <span class="glabel"><span data-i18n="densityLabel">色の付きやすさ</span> <span class="density-val">100%</span></span>
-              <input type="range" class="density-slider" min="50" max="150" step="10" value="100" aria-label="Color coverage" />
+              <div class="slider-row">
+                <input type="range" class="density-slider" min="50" max="150" step="10" value="100" data-i18n-aria="densityLabel" aria-label="色の付きやすさ" />
+                <input type="number" class="num-input density-num" min="50" max="150" step="10" value="100" inputmode="numeric" data-i18n-aria="densityLabel" aria-label="色の付きやすさ" />
+                <span class="num-unit">%</span>
+              </div>
             </div>
             <div class="tool-group">
               <span class="glabel" data-i18n="can">スプレー缶</span>
@@ -898,6 +1282,7 @@
           </div>
         </div>
         </div><!-- /draw-workspace -->
+        <button class="primary ui-show-btn" data-ui-toggle data-i18n="uiShow">操作を表示</button>
       </div>
     </section>
 
@@ -978,15 +1363,19 @@
         <p class="settings-label" data-i18n="fxLabel">表現（エフェクト）</p>
         <div class="toggle-row">
           <span data-i18n="dripLabel">タレ（垂れ）表現</span>
-          <button class="toggle-btn on" data-fx-toggle="drip">ON</button>
+          <button class="toggle-btn switch on" data-fx-toggle="drip">ON</button>
         </div>
         <div class="toggle-row">
           <span data-i18n="canHoldLabel">スプレー缶を持つ表現</span>
-          <button class="toggle-btn on" data-fx-toggle="can">ON</button>
+          <button class="toggle-btn switch on" data-fx-toggle="can">ON</button>
+        </div>
+        <div class="toggle-row">
+          <span data-i18n="seLabel">効果音（SE）</span>
+          <button class="toggle-btn switch on" data-se-toggle>ON</button>
         </div>
         <div class="toggle-row">
           <span data-i18n="autoRefillLabel">自動補充（空になったら自動で補充）</span>
-          <button class="toggle-btn" data-auto-toggle>OFF</button>
+          <button class="toggle-btn switch" data-auto-toggle>OFF</button>
         </div>
         <div class="toggle-row">
           <span data-i18n="zoomCtl">拡大・縮小</span>
@@ -996,11 +1385,36 @@
         <div class="layout-switch" style="align-self:flex-start;">
           <button data-layout-btn="standard" class="selected" data-i18n="layout1Short">配置1</button>
           <button data-layout-btn="illust" data-i18n="layout2Short">配置2</button>
+          <button data-layout-btn="focus" data-i18n="layout3Short">配置3</button>
+          <button data-layout-btn="phone" data-i18n="layout4Short">配置4</button>
+        </div>
+        <div class="toggle-row">
+          <span data-i18n="uiLabel">操作パネルの表示</span>
+          <button class="toggle-btn" data-ui-toggle data-i18n="uiHide">操作を隠す</button>
         </div>
       </div>
     </div>
 
     <!-- ================= MODALS ================= -->
+    <div class="modal-backdrop" id="modal-device">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="device-title">
+        <h3 id="device-title" data-i18n="deviceTitle">お使いの端末は？</h3>
+        <p data-i18n-html="deviceDesc">端末に合わせて、おすすめの配置で<br />始められます。配置はあとから<br />いつでも切り替えられます。</p>
+        <div class="device-grid">
+          <button class="device-choice" data-device-choice="phone">
+            <span class="dv-ico" aria-hidden="true"><svg width="26" height="40" viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="2" width="18" height="32" rx="3"/><line x1="10" y1="30" x2="14" y2="30" stroke-linecap="round"/></svg></span>
+            <span class="dv-name" data-i18n="devicePhone">スマホ</span>
+            <span class="dv-desc" data-i18n-html="devicePhoneDesc">縦画面で片手でも描きやすい<br />配置4がおすすめです。</span>
+          </button>
+          <button class="device-choice" data-device-choice="pc">
+            <span class="dv-ico" aria-hidden="true"><svg width="40" height="30" viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="32" height="20" rx="2"/><line x1="12" y1="25" x2="24" y2="25" stroke-linecap="round"/><line x1="18" y1="22" x2="18" y2="25"/></svg></span>
+            <span class="dv-name" data-i18n="devicePc">PC・タブレット</span>
+            <span class="dv-desc" data-i18n-html="devicePcDesc">横幅を活かせる<br />配置2がおすすめです。</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="modal-backdrop" id="modal-caution">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="caution-title">
         <h3 id="caution-title" data-i18n="cautionTitle">遊ぶ前のお願い</h3>
@@ -1097,6 +1511,8 @@
     <div class="modal-backdrop" id="modal-settings">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <h3 id="settings-title" data-i18n="settingsTitle">設定</h3>
+        <div class="settings-group">
+        <h4 class="settings-group-title" data-i18n="setGroupScreen">画面と配置</h4>
         <p class="settings-label" data-i18n="designLabel">デザイン</p>
         <div class="design-row">
           <button class="design-card" data-design="light">
@@ -1110,6 +1526,20 @@
             <span class="dc-desc" data-i18n-html="designClassicDesc">最初の版の、黒ベースで<br />ネオンが効いたストリート風です。</span>
           </button>
         </div>
+        <p class="settings-label" data-i18n="deviceLabel">端末の種類</p>
+        <div class="device-grid">
+          <button class="device-choice" data-device-card="phone">
+            <span class="dv-ico" aria-hidden="true"><svg width="26" height="40" viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="2" width="18" height="32" rx="3"/><line x1="10" y1="30" x2="14" y2="30" stroke-linecap="round"/></svg></span>
+            <span class="dv-name" data-i18n="devicePhone">スマホ</span>
+            <span class="dv-desc" data-i18n-html="devicePhoneDesc">縦画面で片手でも描きやすい<br />配置4がおすすめです。</span>
+          </button>
+          <button class="device-choice" data-device-card="pc">
+            <span class="dv-ico" aria-hidden="true"><svg width="40" height="30" viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="32" height="20" rx="2"/><line x1="12" y1="25" x2="24" y2="25" stroke-linecap="round"/><line x1="18" y1="22" x2="18" y2="25"/></svg></span>
+            <span class="dv-name" data-i18n="devicePc">PC・タブレット</span>
+            <span class="dv-desc" data-i18n-html="devicePcDesc">横幅を活かせる<br />配置2がおすすめです。</span>
+          </button>
+        </div>
+        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="deviceNote">端末を選び直すと、おすすめ配置に<br />切り替わります。配置はあとから<br />いつでも自由に変えられます。</p>
         <p class="settings-label" data-i18n="layoutLabel">配置</p>
         <div class="design-row">
           <button class="design-card" data-layout-card="standard">
@@ -1122,35 +1552,23 @@
             <span class="dc-name" data-i18n="layout2Name">配置2（イラストツール風）</span>
             <span class="dc-desc" data-i18n-html="layout2Desc">左にツール、中央にキャンバス、<br />右に色やレイヤーを置く配置です。</span>
           </button>
+          <button class="design-card" data-layout-card="focus">
+            <span class="layout-mock mock-focus"><i class="mk-topbar"></i><i class="mk-canvas"></i></span>
+            <span class="dc-name" data-i18n="layout3Name">配置3（集中・キャンバス最大）</span>
+            <span class="dc-desc" data-i18n-html="layout3Desc">モードで変わる上のバー＋壁は最大表示。<br />下のパネルは1つずつ開く集中配置です。</span>
+          </button>
+          <button class="design-card" data-layout-card="phone">
+            <span class="layout-mock mock-phone"><i class="mk-canvas"></i><i class="mk-bar mk-accent"></i><i class="mk-sheet"></i></span>
+            <span class="dc-name" data-i18n="layout4Name">配置4（スマホ縦画面）</span>
+            <span class="dc-desc" data-i18n-html="layout4Desc">壁は上に大きく、道具は下のシートに。<br />片手・親指で届くスマホ専用配置です。</span>
+          </button>
         </div>
         <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="layoutNote">配置は「書く」画面の上のボタンからも<br />切り替えられます。<br />選んだ配置はこのブラウザに記憶されます。</p>
-        <p class="settings-label" data-i18n="fxLabel">表現（エフェクト）</p>
+        <p class="settings-label" data-i18n="uiLabel">操作パネルの表示</p>
         <div class="toggle-row">
-          <span data-i18n="dripLabel">タレ（垂れ）表現</span>
-          <button class="toggle-btn on" data-fx-toggle="drip">ON</button>
+          <span data-i18n-html="uiNote">色・全消しなどの操作をまとめて隠して、<br />壁だけの画面で描けます。</span>
+          <button class="toggle-btn" data-ui-toggle data-i18n="uiHide">操作を隠す</button>
         </div>
-        <div class="toggle-row">
-          <span data-i18n="canHoldLabel">スプレー缶を持つ表現</span>
-          <button class="toggle-btn on" data-fx-toggle="can">ON</button>
-        </div>
-        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="fxNote">同じ場所に長く吹くと、タレが垂れます。<br />缶を持つ表現では、描く場所にスプレー缶が出ます。</p>
-        <p class="settings-label" data-i18n="canSection">スプレー缶・色の付き方</p>
-        <div class="toggle-row">
-          <span data-i18n="autoRefillLabel">自動補充（空になったら自動で補充）</span>
-          <button class="toggle-btn" data-auto-toggle>OFF</button>
-        </div>
-        <div class="density-row">
-          <span data-i18n="densityLabel">色の付きやすさ</span>
-          <input type="range" class="density-slider" min="50" max="150" step="10" value="100" aria-label="Color coverage" />
-          <span class="density-val">100%</span>
-        </div>
-        <div class="density-row">
-          <span data-i18n="dripRateLabel">タレる率（タレやすさ）</span>
-          <input type="range" class="drip-slider" min="0" max="200" step="10" value="100" aria-label="Drip rate" />
-          <span class="drip-val">100%</span>
-        </div>
-        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="dripRateNote">タレ表現がONのときに効きます。<br />0%でタレは出ません。<br />大きくすると、短く吹いても垂れやすくなります。</p>
-        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="canSettingsNote">缶の容量は3倍になりました。<br />自動補充をONにすると、空になったときに<br />自動で振って補充します。<br />色の付きやすさは粒の数と濃さを変えます。</p>
         <p class="settings-label" data-i18n="langLabel">言語</p>
         <div style="margin-top:0.4rem;">
           <select class="lang-select" data-lang-select aria-label="Language">
@@ -1160,7 +1578,71 @@
             <option value="ru">Русский</option>
           </select>
         </div>
-        <p class="tpl-note" style="margin-top:0.9rem;" data-i18n-html="settingsNote">デザインと言語の選択は、<br />このブラウザに記憶されます。</p>
+        </div>
+        <div class="settings-group">
+        <h4 class="settings-group-title" data-i18n="setGroupDraw">描く設定</h4>
+        <p class="settings-label" data-i18n="fxLabel">表現（エフェクト）</p>
+        <div class="toggle-row">
+          <span data-i18n="dripLabel">タレ（垂れ）表現</span>
+          <button class="toggle-btn switch on" data-fx-toggle="drip">ON</button>
+        </div>
+        <div class="toggle-row">
+          <span data-i18n="canHoldLabel">スプレー缶を持つ表現</span>
+          <button class="toggle-btn switch on" data-fx-toggle="can">ON</button>
+        </div>
+        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="fxNote">同じ場所に長く吹くと、タレが垂れます。<br />缶を持つ表現では、描く場所にスプレー缶が出ます。</p>
+        <p class="settings-label" data-i18n="canSection">スプレー缶・色の付き方</p>
+        <div class="toggle-row">
+          <span data-i18n="autoRefillLabel">自動補充（空になったら自動で補充）</span>
+          <button class="toggle-btn switch" data-auto-toggle>OFF</button>
+        </div>
+        <div class="density-row">
+          <span data-i18n="densityLabel">色の付きやすさ</span>
+          <input type="range" class="density-slider" min="50" max="150" step="10" value="100" data-i18n-aria="densityLabel" aria-label="色の付きやすさ" />
+          <input type="number" class="num-input density-num" min="50" max="150" step="10" value="100" inputmode="numeric" data-i18n-aria="densityLabel" aria-label="色の付きやすさ" />
+          <span class="num-unit">%</span>
+        </div>
+        <div class="density-row">
+          <span data-i18n="dripRateLabel">タレる率（タレやすさ）</span>
+          <input type="range" class="drip-slider" min="0" max="200" step="10" value="100" data-i18n-aria="dripRateLabel" aria-label="タレる率（タレやすさ）" />
+          <input type="number" class="num-input drip-num" min="0" max="200" step="10" value="100" inputmode="numeric" data-i18n-aria="dripRateLabel" aria-label="タレる率（タレやすさ）" />
+          <span class="num-unit">%</span>
+        </div>
+        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="dripRateNote">タレ表現がONのときに効きます。<br />0%でタレは出ません。<br />大きくすると、短く吹いても垂れやすくなります。</p>
+        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="canSettingsNote">缶の容量は3倍になりました。<br />自動補充をONにすると、空になったときに<br />自動で振って補充します。<br />色の付きやすさは粒の数と濃さを変えます。</p>
+        </div>
+        <div class="settings-group">
+        <h4 class="settings-group-title" data-i18n="setGroupSound">音</h4>
+        <div class="toggle-row">
+          <span data-i18n="seLabel">効果音（SE）</span>
+          <button class="toggle-btn switch on" data-se-toggle>ON</button>
+        </div>
+        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="seNote">スプレーの音や缶を振る音などの<br />効果音を、まとめてON／OFFします。</p>
+        <div class="density-row">
+          <span data-i18n="seVolLabel">SEの音量</span>
+          <input type="range" class="sevol-slider" min="0" max="100" step="5" value="80" data-i18n-aria="seVolLabel" aria-label="SEの音量" />
+          <input type="number" class="num-input sevol-num" min="0" max="100" step="5" value="80" inputmode="numeric" data-i18n-aria="seVolLabel" aria-label="SEの音量" />
+          <span class="num-unit">%</span>
+        </div>
+        </div>
+        <div class="settings-group">
+        <h4 class="settings-group-title" data-i18n="setGroupOther">そのほか</h4>
+        <div class="toggle-row">
+          <span data-i18n="vibeLabel">バイブレーション</span>
+          <button class="toggle-btn switch" data-vibe-toggle>OFF</button>
+        </div>
+        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="vibeNote">吹き始めや缶を振るときに軽く振動します。<br />対応している端末でのみ効きます。</p>
+        <div class="toggle-row">
+          <span data-i18n="liteLabel">軽量モード</span>
+          <button class="toggle-btn switch" data-lite-toggle>OFF</button>
+        </div>
+        <p class="tpl-note" style="margin-top:0.5rem;" data-i18n-html="liteNote">吹き付ける粒の数を減らして動作を軽くします。<br />描き味は少し薄くなります。</p>
+        <div class="toggle-row">
+          <span data-i18n="clearConfirmLabel">全消しの前に確認する</span>
+          <button class="toggle-btn switch on" data-clearconfirm-toggle>ON</button>
+        </div>
+        </div>
+        <p class="tpl-note" style="margin-top:0.9rem;" data-i18n-html="settingsNote">デザイン・配置・音などの設定は、<br />このブラウザに記憶されます。</p>
         <div class="m-actions">
           <button class="primary" data-close-modal="modal-settings" data-i18n="close">閉じる</button>
         </div>
@@ -1282,17 +1764,42 @@
           designLabel: "デザイン",
           designLightName: "デザイン1", designLightDesc: "明るくて丸みのある、<br />ライト版のデザインです。",
           designClassicName: "デザイン2", designClassicDesc: "最初の版の、黒ベースで<br />ネオンが効いたストリート風です。",
-          settingsNote: "デザインと言語の選択は、<br />このブラウザに記憶されます。",
-          layoutLabel: "配置", layout1Short: "配置1", layout2Short: "配置2",
+          settingsNote: "デザイン・配置・音などの設定は、<br />このブラウザに記憶されます。",
+          layoutLabel: "配置", layout1Short: "配置1", layout2Short: "配置2", layout3Short: "配置3", layout4Short: "配置4",
+          uiHide: "操作を隠す", uiShow: "操作を表示", uiLabel: "操作パネルの表示",
+          uiNote: "色・全消しなどの操作をまとめて隠して、<br />壁だけの画面で描けます。",
+          panelCollapse: "たたむ", panelExpand: "開く",
           layout1Name: "配置1", layout1Desc: "今までの配置です。<br />キャンバスの下にツールが並びます。",
           layout2Name: "配置2（イラストツール風）", layout2Desc: "左にツール、中央にキャンバス、<br />右に色やレイヤーを置く配置です。",
+          layout3Name: "配置3（集中・キャンバス最大）", layout3Desc: "モードで変わる上のバー＋壁は最大表示。<br />下のパネルは1つずつ開く集中配置です。",
+          fPanelsLabel: "パネル", fTabWall: "壁・テンプレ", fTabColor: "色・ラメ", fTabLayers: "レイヤー", fTabBrush: "筆・缶・仕上げ",
+          fMoveHint: "ドラッグで移動 ／ ピンチ・ホイールで拡大",
+          layout4Name: "配置4（スマホ縦画面）", layout4Desc: "壁は上に大きく、道具は下のシートに。<br />片手・親指で届くスマホ専用配置です。",
           layoutNote: "配置は「書く」画面の上のボタンからも<br />切り替えられます。<br />選んだ配置はこのブラウザに記憶されます。",
+          deviceLabel: "端末の種類", deviceTitle: "お使いの端末は？",
+          deviceDesc: "端末に合わせて、おすすめの配置で<br />始められます。配置はあとから<br />いつでも切り替えられます。",
+          devicePhone: "スマホ", devicePhoneDesc: "縦画面で片手でも描きやすい<br />配置4がおすすめです。",
+          devicePc: "PC・タブレット", devicePcDesc: "横幅を活かせる<br />配置2がおすすめです。",
+          deviceNote: "端末を選び直すと、おすすめ配置に<br />切り替わります。配置はあとから<br />いつでも自由に変えられます。",
+          toastDevicePhone: "スマホ向けのおすすめ配置（配置4）にしました",
+          toastDevicePc: "PC・タブレット向けのおすすめ配置（配置2）にしました",
+          phoneTabTools: "道具", phoneTabLayers: "レイヤー", phoneTabMore: "その他",
+          phoneWideHint: "配置4はスマホの縦画面向けです。<br />横幅の広い画面では、配置2（イラストツール風）がおすすめです。",
           toastLayout: "配置を切り替えました",
           toastDesign: "デザインを切り替えました",
           fxLabel: "表現（エフェクト）",
           dripLabel: "タレ（垂れ）表現", canHoldLabel: "スプレー缶を持つ表現",
           fxNote: "同じ場所に長く吹くと、タレが垂れます。<br />缶を持つ表現では、描く場所にスプレー缶が出ます。",
           fxOn: "ON", fxOff: "OFF",
+          setGroupScreen: "画面と配置", setGroupDraw: "描く設定", setGroupSound: "音", setGroupOther: "そのほか",
+          seLabel: "効果音（SE）",
+          seNote: "スプレーの音や缶を振る音などの<br />効果音を、まとめてON／OFFします。",
+          seVolLabel: "SEの音量",
+          vibeLabel: "バイブレーション",
+          vibeNote: "吹き始めや缶を振るときに軽く振動します。<br />対応している端末でのみ効きます。",
+          liteLabel: "軽量モード",
+          liteNote: "吹き付ける粒の数を減らして動作を軽くします。<br />描き味は少し薄くなります。",
+          clearConfirmLabel: "全消しの前に確認する",
           canSection: "スプレー缶・色の付き方",
           autoRefillLabel: "自動補充（空になったら自動で補充）",
           densityLabel: "色の付きやすさ",
@@ -1428,17 +1935,42 @@
           designLabel: "Design",
           designLightName: "Design 1", designLightDesc: "The bright, rounded<br />light-edition design.",
           designClassicName: "Design 2", designClassicDesc: "The first edition's dark,<br />neon street style.",
-          settingsNote: "Your design and language choices<br />are remembered in this browser.",
-          layoutLabel: "Layout", layout1Short: "Layout 1", layout2Short: "Layout 2",
+          settingsNote: "Your design, layout and sound settings<br />are remembered in this browser.",
+          layoutLabel: "Layout", layout1Short: "Layout 1", layout2Short: "Layout 2", layout3Short: "Layout 3", layout4Short: "Layout 4",
+          uiHide: "Hide controls", uiShow: "Show controls", uiLabel: "Controls display",
+          uiNote: "Hide colors, Clear all and other controls<br />to draw with only the wall on screen.",
+          panelCollapse: "Fold", panelExpand: "Open",
           layout1Name: "Layout 1", layout1Desc: "The current layout.<br />Tools sit below the canvas.",
           layout2Name: "Layout 2 (Illustration style)", layout2Desc: "Tools on the left, canvas in the center,<br />colors and layers on the right.",
+          layout3Name: "Layout 3 (Focus — canvas first)", layout3Desc: "A top bar that changes with your mode, wall at max size.<br />Panels below open one at a time.",
+          fPanelsLabel: "Panels", fTabWall: "Wall & templates", fTabColor: "Color & glitter", fTabLayers: "Layers", fTabBrush: "Brush, can & finish",
+          fMoveHint: "Drag to pan · pinch / wheel to zoom",
+          layout4Name: "Layout 4 (Phone portrait)", layout4Desc: "The wall sits large at the top, tools in a bottom sheet.<br />Made for one-handed, thumb-friendly phone drawing.",
           layoutNote: "You can also switch layouts from<br />the buttons at the top of the Draw screen.<br />Your choice is remembered in this browser.",
+          deviceLabel: "Device type", deviceTitle: "What device are you using?",
+          deviceDesc: "We'll start you with the layout that<br />fits your device. You can switch<br />layouts anytime later.",
+          devicePhone: "Phone", devicePhoneDesc: "Layout 4 is recommended —<br />portrait, easy to draw one-handed.",
+          devicePc: "PC / Tablet", devicePcDesc: "Layout 2 is recommended —<br />it makes use of the wide screen.",
+          deviceNote: "Changing your device switches to<br />its recommended layout. You can<br />change the layout freely anytime.",
+          toastDevicePhone: "Set the recommended phone layout (Layout 4)",
+          toastDevicePc: "Set the recommended PC / tablet layout (Layout 2)",
+          phoneTabTools: "Tools", phoneTabLayers: "Layers", phoneTabMore: "More",
+          phoneWideHint: "Layout 4 is designed for phone portrait screens.<br />On a wide screen, Layout 2 (illustration style) is recommended.",
           toastLayout: "Layout switched",
           toastDesign: "Design switched",
           fxLabel: "Effects",
           dripLabel: "Paint drips", canHoldLabel: "Hand holding the spray can",
           fxNote: "Hold the spray in one spot and the paint drips down.<br />With the can display on, a spray can appears at your drawing point.",
           fxOn: "ON", fxOff: "OFF",
+          setGroupScreen: "Screen & layout", setGroupDraw: "Drawing", setGroupSound: "Sound", setGroupOther: "Other",
+          seLabel: "Sound effects (SE)",
+          seNote: "Turns all sound effects on or off at once —<br />spray noise, can rattling, and more.",
+          seVolLabel: "SE volume",
+          vibeLabel: "Vibration",
+          vibeNote: "A light vibration when you start spraying<br />or shake the can. Only on devices that support it.",
+          liteLabel: "Lightweight mode",
+          liteNote: "Reduces the number of spray particles<br />so the app runs lighter. Strokes look a bit thinner.",
+          clearConfirmLabel: "Confirm before clearing all",
           canSection: "Spray can & coverage",
           autoRefillLabel: "Auto-refill (refill automatically when empty)",
           densityLabel: "Color coverage",
@@ -1574,17 +2106,42 @@
           designLabel: "设计",
           designLightName: "设计1", designLightDesc: "明亮圆润的<br />轻量版设计。",
           designClassicName: "设计2", designClassicDesc: "第一版的黑色底<br />霓虹街头风。",
-          settingsNote: "设计和语言的选择<br />会保存在这个浏览器中。",
-          layoutLabel: "布局", layout1Short: "布局1", layout2Short: "布局2",
+          settingsNote: "设计、布局、声音等设置<br />会保存在这个浏览器中。",
+          layoutLabel: "布局", layout1Short: "布局1", layout2Short: "布局2", layout3Short: "布局3", layout4Short: "布局4",
+          uiHide: "隐藏操作", uiShow: "显示操作", uiLabel: "操作面板显示",
+          uiNote: "把颜色、全部清除等操作一起隐藏，<br />只用墙面画面来绘画。",
+          panelCollapse: "折叠", panelExpand: "展开",
           layout1Name: "布局1", layout1Desc: "现在的布局。<br />工具排列在画布下方。",
           layout2Name: "布局2（绘画工具风）", layout2Desc: "左侧是工具，中间是画布，<br />右侧是颜色和图层。",
+          layout3Name: "布局3（专注・画布最大）", layout3Desc: "顶部栏随模式变化，墙面最大显示。<br />下方面板一次只打开一个。",
+          fPanelsLabel: "面板", fTabWall: "墙壁・模板", fTabColor: "颜色・亮粉", fTabLayers: "图层", fTabBrush: "笔・罐・收尾",
+          fMoveHint: "拖动平移 · 双指／滚轮缩放",
+          layout4Name: "布局4（手机竖屏）", layout4Desc: "墙面在上方大显示，工具收在底部面板。<br />为单手、拇指操作设计的手机专用布局。",
           layoutNote: "也可以用绘画画面上方的<br />按钮切换布局。<br />所选布局会保存在这个浏览器中。",
+          deviceLabel: "设备类型", deviceTitle: "你使用的是什么设备？",
+          deviceDesc: "会根据你的设备，<br />用推荐的布局开始。<br />布局之后随时可以切换。",
+          devicePhone: "手机", devicePhoneDesc: "推荐布局4——<br />竖屏、单手也能轻松绘画。",
+          devicePc: "电脑・平板", devicePcDesc: "推荐布局2——<br />能充分利用宽屏幕。",
+          deviceNote: "重新选择设备会切换到<br />对应的推荐布局。<br />布局之后随时可以自由更改。",
+          toastDevicePhone: "已切换为手机推荐布局（布局4）",
+          toastDevicePc: "已切换为电脑・平板推荐布局（布局2）",
+          phoneTabTools: "工具", phoneTabLayers: "图层", phoneTabMore: "其他",
+          phoneWideHint: "布局4是为手机竖屏设计的。<br />在宽屏幕上，推荐使用布局2（绘画工具风）。",
           toastLayout: "已切换布局",
           toastDesign: "已切换设计",
           fxLabel: "效果",
           dripLabel: "滴落（流挂）效果", canHoldLabel: "手持喷漆罐效果",
           fxNote: "在同一位置长时间喷涂，颜料会滴落下来。<br />开启手持效果后，绘画位置会显示喷漆罐。",
           fxOn: "开", fxOff: "关",
+          setGroupScreen: "画面与布局", setGroupDraw: "绘画设置", setGroupSound: "声音", setGroupOther: "其他",
+          seLabel: "音效（SE）",
+          seNote: "统一开关所有音效——<br />喷涂声、摇罐声等。",
+          seVolLabel: "音效音量",
+          vibeLabel: "振动",
+          vibeNote: "开始喷涂或摇罐时轻微振动。<br />仅在支持的设备上有效。",
+          liteLabel: "轻量模式",
+          liteNote: "减少喷涂颗粒数量，让运行更流畅。<br />笔触会稍淡一些。",
+          clearConfirmLabel: "全部清除前确认",
           canSection: "喷漆罐与上色",
           autoRefillLabel: "自动补充（空了自动补充）",
           densityLabel: "上色程度",
@@ -1720,17 +2277,42 @@
           designLabel: "Дизайн",
           designLightName: "Дизайн 1", designLightDesc: "Светлый, округлый дизайн<br />лёгкой версии.",
           designClassicName: "Дизайн 2", designClassicDesc: "Тёмный неоновый<br />уличный стиль первой версии.",
-          settingsNote: "Выбор дизайна и языка<br />запоминается в этом браузере.",
-          layoutLabel: "Расположение", layout1Short: "Вид 1", layout2Short: "Вид 2",
+          settingsNote: "Настройки дизайна, расположения и звука<br />запоминаются в этом браузере.",
+          layoutLabel: "Расположение", layout1Short: "Вид 1", layout2Short: "Вид 2", layout3Short: "Вид 3", layout4Short: "Вид 4",
+          uiHide: "Скрыть панель", uiShow: "Показать панель", uiLabel: "Отображение панелей",
+          uiNote: "Скройте цвета, «Стереть всё» и другие элементы,<br />чтобы рисовать только на стене.",
+          panelCollapse: "Свернуть", panelExpand: "Развернуть",
           layout1Name: "Вид 1", layout1Desc: "Текущее расположение.<br />Инструменты находятся под холстом.",
           layout2Name: "Вид 2 (как в редакторе)", layout2Desc: "Инструменты слева, холст по центру,<br />цвета и слои справа.",
+          layout3Name: "Вид 3 (Фокус — холст прежде всего)", layout3Desc: "Верхняя панель меняется с режимом, стена — на максимум.<br />Панели внизу открываются по одной.",
+          fPanelsLabel: "Панели", fTabWall: "Стена и шаблоны", fTabColor: "Цвет и блёстки", fTabLayers: "Слои", fTabBrush: "Кисть, баллон и прочее",
+          fMoveHint: "Перетаскивайте для сдвига · щипок / колесо — масштаб",
+          layout4Name: "Вид 4 (Телефон, вертикально)", layout4Desc: "Стена — крупно сверху, инструменты — на нижней панели.<br />Расположение для телефона: удобно одной рукой и большим пальцем.",
           layoutNote: "Расположение можно переключать и<br />кнопками вверху экрана рисования.<br />Выбор запоминается в этом браузере.",
+          deviceLabel: "Тип устройства", deviceTitle: "Какое у вас устройство?",
+          deviceDesc: "Мы подберём расположение<br />под ваше устройство. Его всегда<br />можно поменять позже.",
+          devicePhone: "Телефон", devicePhoneDesc: "Рекомендуем Вид 4 —<br />вертикальный, удобно рисовать одной рукой.",
+          devicePc: "ПК / планшет", devicePcDesc: "Рекомендуем Вид 2 —<br />он использует широкий экран.",
+          deviceNote: "При смене устройства применится<br />рекомендуемое расположение.<br />Его можно свободно менять в любой момент.",
+          toastDevicePhone: "Применено рекомендуемое расположение для телефона (Вид 4)",
+          toastDevicePc: "Применено рекомендуемое расположение для ПК / планшета (Вид 2)",
+          phoneTabTools: "Инструменты", phoneTabLayers: "Слои", phoneTabMore: "Ещё",
+          phoneWideHint: "Вид 4 рассчитан на вертикальный экран телефона.<br />На широком экране рекомендуем Вид 2 (как в редакторе).",
           toastLayout: "Расположение изменено",
           toastDesign: "Дизайн переключён",
           fxLabel: "Эффекты",
           dripLabel: "Потёки краски", canHoldLabel: "Рука с баллончиком",
           fxNote: "Если долго распылять в одном месте, краска потечёт вниз.<br />Если эффект включён, у точки рисования виден баллончик.",
           fxOn: "ВКЛ", fxOff: "ВЫКЛ",
+          setGroupScreen: "Экран и расположение", setGroupDraw: "Рисование", setGroupSound: "Звук", setGroupOther: "Прочее",
+          seLabel: "Звуковые эффекты",
+          seNote: "Включает или выключает все звуки сразу —<br />шипение спрея, погремушку баллончика и т.д.",
+          seVolLabel: "Громкость звуков",
+          vibeLabel: "Вибрация",
+          vibeNote: "Лёгкая вибрация при начале распыления<br />и встряхивании баллончика. Только на поддерживающих устройствах.",
+          liteLabel: "Облегчённый режим",
+          liteNote: "Уменьшает число частиц спрея,<br />чтобы всё работало легче. Штрихи станут чуть бледнее.",
+          clearConfirmLabel: "Подтверждать полную очистку",
           canSection: "Баллончик и плотность",
           autoRefillLabel: "Автозаправка (заправлять при пустом)",
           densityLabel: "Плотность цвета",
@@ -1775,6 +2357,7 @@
       var LS_LANG = "wgm_light_lang_v1";
       var LS_THEME = "wgm_light_theme_v1";
       var LS_LAYOUT = "wgm_light_layout_v1";
+      var LS_DEVICE = "wgm_light_device_v1";
       var LS_FX = "wgm_light_fx_v1";
 
       var $ = function (id) { return document.getElementById(id); };
@@ -1812,10 +2395,16 @@
         currentId: null,
         theme: "light",
         layout: "standard",
+        device: null,
+        phoneTab: "tools",
+        focusPanel: "none",
         tpl: null,
         tplVisible: true,
         zoomLocked: false,
-        fx: { drip: true, can: true }
+        uiHidden: false,
+        panels: {},
+        fx: { drip: true, can: true },
+        se: true, seVol: 80, vibe: false, lite: false, clearConfirm: true
       };
       function t(key) {
         var d = I18N[state.lang] || I18N.ja;
@@ -1852,9 +2441,14 @@
         if (typeof syncGlitterUI === "function") syncGlitterUI();
         syncDesignCards();
         if (typeof syncLayoutUI === "function") syncLayoutUI();
+        if (typeof syncDeviceUI === "function") syncDeviceUI();
+        if (typeof syncPhoneTabs === "function") syncPhoneTabs();
         syncFxUI();
         syncCanUI();
+        if (typeof syncSoundUI === "function") syncSoundUI();
         syncZoomLockUI();
+        if (typeof syncUiUI === "function") syncUiUI();
+        if (typeof syncPanelToggles === "function") syncPanelToggles();
         if (state.tpl) drawTemplate(state.tpl);
         if (rerender) { renderGallery(); }
       }
@@ -2058,6 +2652,8 @@
       function applyTransform() {
         stage.style.transform = "translate(" + state.tx + "px," + state.ty + "px) scale(" + state.zoom + ")";
         $("zoom-label").textContent = Math.round(state.zoom * 100) + "%";
+        var fz = $("focus-zoom-label");
+        if (fz) fz.textContent = Math.round(state.zoom * 100) + "%";
         stage.classList.toggle("move-mode", state.mode === "move");
       }
       function fitZoom(announce) {
@@ -2142,19 +2738,32 @@
           src.start();
         } catch (e) { audioCtx = null; }
       }
+      /* SEの実効音量（0〜1）。マスターOFFなら常に0 */
+      function seVolume() {
+        if (state.se === false) return 0;
+        var v = typeof state.seVol === "number" ? state.seVol : 80;
+        return Math.max(0, Math.min(100, v)) / 100;
+      }
       function spraySound(on) {
         if (!audioCtx || !sprayGain) return;
         var now = audioCtx.currentTime;
         sprayGain.gain.cancelScheduledValues(now);
-        sprayGain.gain.linearRampToValueAtTime(on ? 0.14 : 0, now + (on ? 0.04 : 0.09));
+        sprayGain.gain.linearRampToValueAtTime(on ? 0.14 * seVolume() : 0, now + (on ? 0.04 : 0.09));
+      }
+      /* バイブレーション（設定ON＋対応端末のみ、控えめな長さで使う） */
+      function buzz(ms) {
+        if (!state.vibe) return;
+        try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
       }
       function rattleSound() {
-        if (!audioCtx) return;
+        if (!audioCtx || state.se === false) return;
+        var vol = seVolume();
+        if (vol <= 0) return;
         for (var i = 0; i < 5; i++) {
           var o = audioCtx.createOscillator(), g = audioCtx.createGain();
           o.type = "square"; o.frequency.value = 190 + Math.random() * 90;
           var now = audioCtx.currentTime + i * 0.11;
-          g.gain.setValueAtTime(0.05, now);
+          g.gain.setValueAtTime(0.05 * vol, now);
           g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
           o.connect(g); g.connect(audioCtx.destination);
           o.start(now); o.stop(now + 0.08);
@@ -2174,7 +2783,7 @@
         $("gauge-fill").classList.toggle("low", pct < 25);
       }
       function shakeCan(isAuto) {
-        ensureAudio(); rattleSound();
+        ensureAudio(); rattleSound(); buzz(35);
         var box = $("can-box"); if (box) box.classList.add("shaking");
         if (isAuto) {
           setFuel(FUEL_MAX);
@@ -2200,6 +2809,10 @@
           cur.drip = state.fx.drip; cur.can = state.fx.can;
           cur.autoRefill = state.autoRefill; cur.density = state.density;
           cur.dripRate = state.dripRate;
+          cur.se = state.se !== false; cur.seVol = state.seVol;
+          cur.vibe = !!state.vibe; cur.lite = !!state.lite;
+          cur.clearConfirm = state.clearConfirm !== false;
+          cur.uiHidden = !!state.uiHidden; cur.panels = state.panels || {};
           localStorage.setItem(LS_FX, JSON.stringify(cur));
         } catch (e) {}
       }
@@ -2213,22 +2826,77 @@
         var pctVal = Math.round(state.density * 100);
         document.querySelectorAll(".density-slider").forEach(function (s) { s.value = pctVal; });
         document.querySelectorAll(".density-val").forEach(function (el) { el.textContent = pctVal + "%"; });
+        document.querySelectorAll(".density-num").forEach(function (el) { if (document.activeElement !== el) el.value = pctVal; });
         var dripVal = Math.round((state.dripRate || 0) * 100);
         document.querySelectorAll(".drip-slider").forEach(function (s) { s.value = dripVal; });
         document.querySelectorAll(".drip-val").forEach(function (el) { el.textContent = dripVal + "%"; });
+        document.querySelectorAll(".drip-num").forEach(function (el) { if (document.activeElement !== el) el.value = dripVal; });
       }
       function setAutoRefill(v) { state.autoRefill = !!v; saveCanPrefs(); syncCanUI(); }
       function setDensity(pct) {
-        var p = Math.max(50, Math.min(150, parseInt(pct, 10) || 100));
+        var n = parseInt(pct, 10);
+        /* 空欄や不正な入力で勝手に初期値へ戻さない（数字入力欄の確定処理と共用するため） */
+        if (isNaN(n)) { syncCanUI(); return; }
+        var p = Math.max(50, Math.min(150, n));
         state.density = p / 100;
         saveCanPrefs(); syncCanUI();
       }
       function setDripRate(pct) {
-        var p = Math.max(0, Math.min(200, parseInt(pct, 10) || 0));
-        if (String(pct) === "0") p = 0;
+        var n = parseInt(pct, 10);
+        /* 旧実装は不正な入力を 0%（タレなし）に化けさせていたので、無効値は無視する */
+        if (isNaN(n)) { syncCanUI(); return; }
+        var p = Math.max(0, Math.min(200, n));
         state.dripRate = p / 100;
         saveCanPrefs(); syncCanUI();
       }
+      /* ---------------- 音（SE）・バイブ・軽量モード・全消し確認 ----------------
+         SEはマスター式：OFFでスプレー音も缶を振る音もまとめて止まる。
+         設定は他の描画設定と一緒にブラウザへ記憶する（saveCanPrefs）。 */
+      function syncSoundUI() {
+        function mark(sel, on) {
+          document.querySelectorAll(sel).forEach(function (b) {
+            b.textContent = on ? t("fxOn") : t("fxOff");
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+        }
+        mark("[data-se-toggle]", state.se !== false);
+        mark("[data-vibe-toggle]", !!state.vibe);
+        mark("[data-lite-toggle]", !!state.lite);
+        mark("[data-clearconfirm-toggle]", state.clearConfirm !== false);
+        var v = typeof state.seVol === "number" ? state.seVol : 80;
+        document.querySelectorAll(".sevol-slider").forEach(function (s) { s.value = v; });
+        document.querySelectorAll(".sevol-num").forEach(function (el) { if (document.activeElement !== el) el.value = v; });
+      }
+      function setSe(v) {
+        state.se = !!v;
+        if (!state.se) spraySound(false);
+        saveCanPrefs(); syncSoundUI();
+      }
+      function setSeVol(pct) {
+        var n = parseInt(pct, 10);
+        if (isNaN(n)) { syncSoundUI(); return; }
+        state.seVol = Math.max(0, Math.min(100, n));
+        saveCanPrefs(); syncSoundUI();
+      }
+      function setVibe(v) { state.vibe = !!v; saveCanPrefs(); syncSoundUI(); if (state.vibe) buzz(25); }
+      function setLite(v) { state.lite = !!v; saveCanPrefs(); syncSoundUI(); }
+      function setClearConfirm(v) { state.clearConfirm = !!v; saveCanPrefs(); syncSoundUI(); }
+      document.querySelectorAll("[data-se-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () { setSe(state.se === false); });
+      });
+      document.querySelectorAll("[data-vibe-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () { setVibe(!state.vibe); });
+      });
+      document.querySelectorAll("[data-lite-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () { setLite(!state.lite); });
+      });
+      document.querySelectorAll("[data-clearconfirm-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () { setClearConfirm(state.clearConfirm === false); });
+      });
+      document.querySelectorAll(".sevol-slider").forEach(function (s) {
+        s.addEventListener("input", function () { setSeVol(s.value); });
+      });
       document.querySelectorAll(".drip-slider").forEach(function (s) {
         s.addEventListener("input", function () { setDripRate(s.value); });
       });
@@ -2290,9 +2958,12 @@
         restore(redoStack.pop()); syncUndoBtns();
       });
       $("btn-clear").addEventListener("click", function () {
-        askConfirm(t("confirmClearTitle"), t("confirmClearText"), function () {
+        var doClear = function () {
           pushUndo(); l1ctx.clearRect(0, 0, W, H); l2ctx.clearRect(0, 0, W, H); syncUndoBtns(); toast(t("toastCleared"));
-        });
+        };
+        /* 設定で「全消しの前に確認する」をOFFにしたときは確認なしで消す */
+        if (state.clearConfirm === false) { doClear(); return; }
+        askConfirm(t("confirmClearTitle"), t("confirmClearText"), doClear);
       });
 
       /* ---------------- spray drawing ---------------- */
@@ -2308,7 +2979,7 @@
       function sprayDot(x, y, radius, rgb, cap) {
         var ctx = activeCtx();
         var density = state.density || 1;
-        var dots = Math.max(4, Math.round(cap.dots * density));
+        var dots = Math.max(3, Math.round(cap.dots * density * (state.lite ? 0.45 : 1)));
         for (var i = 0; i < dots; i++) {
           var a = Math.random() * Math.PI * 2;
           var d = Math.pow(Math.random(), 0.6) * radius;
@@ -2329,7 +3000,7 @@
         var rgb = currentRgb();
         if (lastPt) {
           var dist = Math.hypot(x - lastPt.x, y - lastPt.y);
-          var steps = Math.min(8, Math.max(1, Math.floor(dist / (radius * 0.5))));
+          var steps = Math.min(state.lite ? 5 : 8, Math.max(1, Math.floor(dist / (radius * 0.5))));
           dwell = dist < 6 ? dwell + 1 : 0;
           for (var s = 1; s < steps; s++) {
             sprayDot(lastPt.x + (x - lastPt.x) * s / steps, lastPt.y + (y - lastPt.y) * s / steps, radius, rgb, cap);
@@ -2373,8 +3044,9 @@
         var ctx = activeCtx();
         var density = state.density || 1;
         var x0 = cx - off.width / 2, y0 = cy - off.height / 2;
-        for (var yy = 0; yy < off.height; yy += 3) {
-          for (var xx = 0; xx < off.width; xx += 3) {
+        var pstep = state.lite ? 4 : 3;
+        for (var yy = 0; yy < off.height; yy += pstep) {
+          for (var xx = 0; xx < off.width; xx += pstep) {
             var alpha = data[(yy * off.width + xx) * 4 + 3];
             if (alpha > 110 && Math.random() < Math.min(1, alpha / 255 * 0.94 * density)) {
               ctx.fillStyle = "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + "," + Math.min(0.95, (0.35 + Math.random() * 0.5) * density) + ")";
@@ -2384,14 +3056,14 @@
             }
           }
         }
-        for (var i = 0; i < 130; i++) {
+        for (var i = 0; i < (state.lite ? 60 : 130); i++) {
           ctx.fillStyle = "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.05)";
           ctx.beginPath();
           ctx.arc(x0 + Math.random() * off.width, y0 + Math.random() * off.height, 1 + Math.random() * 2.4, 0, 7);
           ctx.fill();
         }
         if (state.glitter) {
-          drawSparkles(ctx, cx, cy, Math.max(off.width, off.height) * 0.42, state.glitter, 90);
+          drawSparkles(ctx, cx, cy, Math.max(off.width, off.height) * 0.42, state.glitter, state.lite ? 40 : 90);
         }
       }
       function stampText(x, y) {
@@ -2436,6 +3108,9 @@
         }
         var pos = canvasPos(e);
         if (state.mode !== "move" && state.layers[state.activeLayer] && !state.layers[state.activeLayer].visible) {
+          /* 検証で弾くときはポインタ登録も外す。残すと次の1本指操作が
+             ピンチ（2本指）と誤認されることがある */
+          pointers.delete(e.pointerId);
           toast(t("toastLayerHidden"));
           return;
         }
@@ -2444,20 +3119,20 @@
           return;
         }
         if (state.mode === "text" || state.mode === "shape") {
-          if (state.fuel <= 2 && !tryAutoRefill()) { toast(t("toastFuelEmpty")); return; }
-          if (state.mode === "text" && !$("stencil-text").value.trim()) { toast(t("toastNeedText")); return; }
+          if (state.fuel <= 2 && !tryAutoRefill()) { pointers.delete(e.pointerId); toast(t("toastFuelEmpty")); return; }
+          if (state.mode === "text" && !$("stencil-text").value.trim()) { pointers.delete(e.pointerId); toast(t("toastNeedText")); return; }
           pushUndo();
           if (state.mode === "text") stampText(pos.x, pos.y); else stampShape(pos.x, pos.y);
           setFuel(state.fuel - 4);
-          spraySound(true); setTimeout(function () { spraySound(false); }, 160);
+          spraySound(true); buzz(18); setTimeout(function () { spraySound(false); }, 160);
           syncUndoBtns();
           return;
         }
-        if (state.fuel <= 0 && !tryAutoRefill()) { toast(t("toastFuelEmpty")); return; }
+        if (state.fuel <= 0 && !tryAutoRefill()) { pointers.delete(e.pointerId); toast(t("toastFuelEmpty")); return; }
         pushUndo(); syncUndoBtns();
         state.spraying = true; dwell = 0; lastPt = null;
         sprayAt(pos.x, pos.y);
-        spraySound(true);
+        spraySound(true); buzz(12);
       });
       paintCanvas.addEventListener("pointermove", function (e) {
         if (!pointers.has(e.pointerId)) return;
@@ -2511,6 +3186,7 @@
         var b = document.createElement("button");
         b.className = "swatch" + (col === state.color ? " selected" : "");
         b.style.background = col;
+        b.setAttribute("data-color", col);
         b.setAttribute("aria-label", "Color " + col);
         b.addEventListener("click", function () { setColor(col); });
         swWrap.appendChild(b);
@@ -2521,6 +3197,7 @@
         var b = document.createElement("button");
         b.className = "q-swatch" + (col === state.color ? " selected" : "");
         b.style.background = col;
+        b.setAttribute("data-color", col);
         b.setAttribute("aria-label", "Color " + col);
         b.addEventListener("click", function () { setColor(col); });
         if (qWrap) qWrap.appendChild(b);
@@ -2535,10 +3212,9 @@
         if (qgWrap) qgWrap.appendChild(b);
       });
       function syncQuickUI() {
-        var rgb = hexToRgb(state.color);
-        var target = "rgb(" + rgb.r + "," + rgb.g + "," + rgb.b + ")";
         if (qWrap) qWrap.querySelectorAll(".q-swatch").forEach(function (s) {
-          s.classList.toggle("selected", !state.glitter && s.style.background.replace(/\s/g, "") === target);
+          /* style.background の文字列比較はブラウザの正規化形式に依存して外れることがあるため、保持した色コードで比べる */
+          s.classList.toggle("selected", !state.glitter && s.getAttribute("data-color") === state.color);
         });
         if (qgWrap) qgWrap.querySelectorAll(".q-glitter").forEach(function (s) {
           var on = !!state.glitter && s.getAttribute("data-glitter") === state.glitter.id;
@@ -2548,15 +3224,27 @@
         });
         var cur = $("quick-current");
         if (cur) cur.style.background = state.glitter ? state.glitter.css : state.color;
+        /* 配置3のコンテキスト帯の色ドットも同じ選択状態にそろえる */
+        var fc = $("focus-colors");
+        if (fc) fc.querySelectorAll(".f-swatch").forEach(function (s) {
+          var gid = s.getAttribute("data-glitter");
+          var on = gid ? (!!state.glitter && state.glitter.id === gid)
+                       : (!state.glitter && s.getAttribute("data-color") === state.color);
+          s.classList.toggle("selected", on);
+          if (gid) {
+            var g = GLITTERS.filter(function (x) { return x.id === gid; })[0];
+            if (g) s.setAttribute("aria-label", t("glitter_" + g.id));
+          }
+        });
+        var fcur = $("focus-current");
+        if (fcur) fcur.style.background = state.glitter ? state.glitter.css : state.color;
       }
       function setColor(col) {
         state.color = col;
         state.glitter = null;
         syncGlitterUI();
-        var rgb = hexToRgb(col);
-        var target = "rgb(" + rgb.r + "," + rgb.g + "," + rgb.b + ")";
         swWrap.querySelectorAll(".swatch").forEach(function (s) {
-          s.classList.toggle("selected", s.style.background.replace(/\s/g, "") === target);
+          s.classList.toggle("selected", s.getAttribute("data-color") === col);
         });
         $("custom-color").value = col;
         syncQuickUI();
@@ -2615,7 +3303,7 @@
         [1, 2].forEach(function (n) {
           var cfg = state.layers[n];
           document.querySelectorAll('[data-layer-opacity="' + n + '"]').forEach(function (s) { s.value = Math.round(cfg.opacity * 100); });
-          document.querySelectorAll('[data-layer-oval="' + n + '"]').forEach(function (el) { el.textContent = Math.round(cfg.opacity * 100) + "%"; });
+          document.querySelectorAll('[data-layer-num="' + n + '"]').forEach(function (el) { if (document.activeElement !== el) el.value = Math.round(cfg.opacity * 100); });
           document.querySelectorAll('[data-layer-vis="' + n + '"]').forEach(function (b) {
             b.textContent = cfg.visible ? t("layerShown") : t("layerHidden");
             b.classList.toggle("off", !cfg.visible);
@@ -2666,6 +3354,63 @@
         });
       });
       $("size-slider").addEventListener("input", function (e) { state.size = parseInt(e.target.value, 10); });
+
+      /* ---------------- スライダー＋数字入力の双方向連動 ----------------
+         大きさ系（文字／形／太さ／透明度／色の付きやすさ／タレる率）は、
+         スライダーの隣の数字入力からも直接指定できる。
+         ・スライダーを動かす → 数字が追従する
+         ・数字を入力する → 範囲内ならその場でスライダーへ反映し、
+           範囲外や空欄は確定（Enter／フォーカスを外す）時に丸めて直す
+         ・数字の確定時はスライダーへ input イベントを送り直すので、
+           既存の反映処理（太さ・透明度・付きやすさ等）がそのまま効く */
+      function bindNumInput(range, num) {
+        if (!range || !num) return;
+        var min = parseFloat(range.getAttribute("min") || "0");
+        var max = parseFloat(range.getAttribute("max") || "100");
+        var step = parseFloat(range.getAttribute("step") || "1");
+        function clampStep(v) {
+          v = Math.max(min, Math.min(max, v));
+          if (step > 0) v = min + Math.round((v - min) / step) * step;
+          return Math.max(min, Math.min(max, v));
+        }
+        function fromRange() { if (document.activeElement !== num) num.value = range.value; }
+        range.addEventListener("input", fromRange);
+        range.addEventListener("change", fromRange);
+        function applyValue(v) {
+          if (String(range.value) !== String(v)) {
+            range.value = v;
+            range.dispatchEvent(new Event("input", { bubbles: true }));
+            range.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }
+        function commit() {
+          var v = parseFloat(num.value);
+          if (isNaN(v)) { num.value = range.value; return; }
+          v = clampStep(v);
+          num.value = v;
+          applyValue(v);
+        }
+        num.addEventListener("change", commit);
+        num.addEventListener("blur", commit);
+        num.addEventListener("keydown", function (e) { if (e.key === "Enter") { commit(); num.blur(); } });
+        num.addEventListener("input", function () {
+          var v = parseFloat(num.value);
+          if (isNaN(v) || v < min || v > max) return; /* 入力途中（1→12→120等）を邪魔しない */
+          applyValue(clampStep(v));
+        });
+        num.value = range.value;
+      }
+      function setupNumInputs() {
+        document.querySelectorAll('input[type="range"]').forEach(function (range) {
+          var num = null;
+          var p = range.parentElement;
+          for (var i = 0; i < 3 && p && !num; i++) {
+            num = p.querySelector(".num-input");
+            p = p.parentElement;
+          }
+          if (num) bindNumInput(range, num);
+        });
+      }
       $("mode-row").querySelectorAll("button").forEach(function (b) {
         b.addEventListener("click", function () {
           $("mode-row").querySelectorAll("button").forEach(function (x) { x.classList.remove("selected"); });
@@ -2704,12 +3449,12 @@
         b.addEventListener("click", function () { applyTheme(b.getAttribute("data-design"), true); });
       });
       document.querySelectorAll("[data-open-settings]").forEach(function (b) {
-        b.addEventListener("click", function () { syncDesignCards(); syncLayoutUI(); openModal("modal-settings"); });
+        b.addEventListener("click", function () { syncDesignCards(); syncLayoutUI(); syncDeviceUI(); openModal("modal-settings"); });
       });
 
       /* ---------------- 配置（レイアウト）切替 ---------------- */
       function applyLayout(name, announce) {
-        if (name !== "illust") name = "standard";
+        if (name !== "illust" && name !== "focus" && name !== "phone") name = "standard";
         state.layout = name;
         document.documentElement.setAttribute("data-layout", name);
         try { localStorage.setItem(LS_LAYOUT, name); } catch (e) {}
@@ -2731,7 +3476,204 @@
         var railUndo = $("rail-undo"), railRedo = $("rail-redo");
         if (railUndo) railUndo.disabled = $("btn-undo").disabled;
         if (railRedo) railRedo.disabled = $("btn-redo").disabled;
+        if (typeof syncFocusBar === "function") syncFocusBar();
+        if (typeof syncFocusTabs === "function") syncFocusTabs();
       }
+      /* ---------------- 端末の種類（初回選択＋おすすめ配置） ----------------
+         端末と配置は別々に記憶する。端末を選ぶ／選び直すと、その端末の
+         おすすめ配置（スマホ→配置4、PC・タブレット→配置2）を当てる。
+         配置そのものはいつでも自由に切り替えられる。 */
+      function syncDeviceUI() {
+        document.querySelectorAll("[data-device-card]").forEach(function (b) {
+          b.classList.toggle("selected", b.getAttribute("data-device-card") === state.device);
+        });
+        document.querySelectorAll("[data-device-choice]").forEach(function (b) {
+          b.classList.toggle("selected", b.getAttribute("data-device-choice") === state.device);
+        });
+      }
+      function applyDevice(name, announce) {
+        if (name !== "phone" && name !== "pc") return;
+        state.device = name;
+        try { localStorage.setItem(LS_DEVICE, name); } catch (e) {}
+        syncDeviceUI();
+        applyLayout(name === "phone" ? "phone" : "illust", false);
+        if (announce) toast(t(name === "phone" ? "toastDevicePhone" : "toastDevicePc"));
+      }
+      document.querySelectorAll("[data-device-choice]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          applyDevice(b.getAttribute("data-device-choice"), true);
+          closeModal("modal-device");
+        });
+      });
+      document.querySelectorAll("[data-device-card]").forEach(function (b) {
+        b.addEventListener("click", function () { applyDevice(b.getAttribute("data-device-card"), true); });
+      });
+
+      /* ---------------- 配置4：ボトムシートのタブ ----------------
+         ツールバーの各行を「道具／レイヤー／その他」に分類しておき、
+         タブで表示を切り替える（配置4以外では分類は使われない）。 */
+      function setupPhoneTabs() {
+        var bar = $("toolbar");
+        if (!bar) return;
+        Array.prototype.forEach.call(bar.children, function (el) {
+          var cat = "tools";
+          if (el.querySelector && el.querySelector("#layer-panel")) cat = "layers";
+          else if (el.querySelector && el.querySelector("#tpl-grid")) cat = "more";
+          el.setAttribute("data-phone-cat", cat);
+        });
+        syncPhoneTabs();
+      }
+      function syncPhoneTabs() {
+        var bar = $("toolbar");
+        if (bar) bar.setAttribute("data-phone-tab", state.phoneTab || "tools");
+        document.querySelectorAll("[data-phone-tab-btn]").forEach(function (b) {
+          var on = b.getAttribute("data-phone-tab-btn") === state.phoneTab;
+          b.classList.toggle("selected", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+      }
+      document.querySelectorAll("[data-phone-tab-btn]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.phoneTab = b.getAttribute("data-phone-tab-btn");
+          syncPhoneTabs();
+        });
+      });
+
+      /* ---------------- 配置3：モード連動コンテキストバー ----------------
+         上部バーの2段目は、選んでいるモードで使う操作だけに入れ替わる。
+         バー側の操作は「見た目だけの複製」ではなく、本物の操作
+         （色パレット／キャップ／スライダー／ズーム等）へ橋渡しして連動させる。
+         数字入力は既存のスライダー連動の仕組み（setupNumInputs）が
+         バー側のスライダー・数字欄にもそのまま効く。 */
+      function buildFocusBar() {
+        var wrap = $("focus-colors");
+        if (!wrap || wrap.children.length) return;
+        COLORS.forEach(function (col) {
+          var b = document.createElement("button");
+          b.className = "f-swatch";
+          b.style.background = col;
+          b.setAttribute("data-color", col);
+          b.setAttribute("aria-label", "Color " + col);
+          b.addEventListener("click", function () { setColor(col); });
+          wrap.appendChild(b);
+        });
+        GLITTERS.forEach(function (g) {
+          var b = document.createElement("button");
+          b.className = "f-swatch f-glitter";
+          b.style.background = g.css;
+          b.setAttribute("data-glitter", g.id);
+          b.setAttribute("aria-label", g.id);
+          b.addEventListener("click", function () { setGlitter(g.id); });
+          wrap.appendChild(b);
+        });
+        syncQuickUI();
+      }
+      /* 本物スライダー⇔バー側スライダーの双方向リンク（同じ値同士では送り返さない） */
+      function linkFocusPair(realId, focusId) {
+        var real = $(realId), foc = $(focusId);
+        if (!real || !foc) return;
+        real.addEventListener("input", function () {
+          if (String(foc.value) !== String(real.value)) {
+            foc.value = real.value;
+            foc.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        });
+        foc.addEventListener("input", function () {
+          if (String(real.value) !== String(foc.value)) {
+            real.value = foc.value;
+            real.dispatchEvent(new Event("input", { bubbles: true }));
+            real.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        });
+      }
+      function syncFocusBar() {
+        var ctx = $("focus-ctx");
+        if (ctx) ctx.setAttribute("data-mode", state.mode);
+        document.querySelectorAll("[data-fcap]").forEach(function (b) {
+          b.classList.toggle("selected", b.getAttribute("data-fcap") === state.cap);
+        });
+        document.querySelectorAll("[data-fshape]").forEach(function (b) {
+          b.classList.toggle("selected", b.getAttribute("data-fshape") === state.shape);
+        });
+        [["size-slider", "focus-size"], ["stencil-size", "focus-text-size"], ["shape-size", "focus-shape-size"]].forEach(function (pair) {
+          var real = $(pair[0]), foc = $(pair[1]), num = $(pair[1] + "-num");
+          if (!real || !foc) return;
+          if (document.activeElement !== foc && String(foc.value) !== String(real.value)) foc.value = real.value;
+          if (num && document.activeElement !== num && String(num.value) !== String(real.value)) num.value = real.value;
+        });
+        var ft = $("focus-text"), st = $("stencil-text");
+        if (ft && st && document.activeElement !== ft && ft.value !== st.value) ft.value = st.value;
+      }
+      document.querySelectorAll("[data-fcap]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var real = $("cap-row").querySelector('[data-cap="' + b.getAttribute("data-fcap") + '"]');
+          if (real) real.click();
+          syncFocusBar();
+        });
+      });
+      document.querySelectorAll("[data-fshape]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var real = $("shape-row").querySelector('[data-shape="' + b.getAttribute("data-fshape") + '"]');
+          if (real) real.click();
+          syncFocusBar();
+        });
+      });
+      /* ツールバー側でキャップ／形を変えたときもバーをそろえる */
+      $("cap-row").querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () { syncFocusBar(); });
+      });
+      $("shape-row").querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () { syncFocusBar(); });
+      });
+      var focusTextEl = $("focus-text"), stencilTextEl = $("stencil-text");
+      if (focusTextEl && stencilTextEl) {
+        focusTextEl.addEventListener("input", function () { stencilTextEl.value = focusTextEl.value; });
+        stencilTextEl.addEventListener("input", function () {
+          if (document.activeElement !== focusTextEl) focusTextEl.value = stencilTextEl.value;
+        });
+      }
+      var railSaveBtn = $("rail-save");
+      if (railSaveBtn) railSaveBtn.addEventListener("click", function () { $("btn-open-save").click(); });
+      [["focus-zoom-in", "zoom-in"], ["focus-zoom-out", "zoom-out"], ["focus-zoom-fit", "zoom-fit"]].forEach(function (pair) {
+        var fb = $(pair[0]), rb = $(pair[1]);
+        if (fb && rb) fb.addEventListener("click", function () { rb.click(); });
+      });
+
+      /* ---------------- 配置3：下部パネルのアコーディオン（1つだけ開く） ----------------
+         ツールバーの各行を「壁・テンプレ／色・ラメ／レイヤー／筆・缶」に分類し、
+         配置3では選んだ分類だけを見せる。初期状態は全部たたむ（none）ので
+         壁が最大になる。分類の付け方は配置4のタブと同じ考え方で、
+         他の配置ではこの分類は使われない（CSSが配置3のときだけ効く）。 */
+      function setupFocusPanels() {
+        var bar = $("toolbar");
+        if (!bar) return;
+        Array.prototype.forEach.call(bar.children, function (el) {
+          var cat = "brush";
+          if (el.id === "panel-text" || el.id === "panel-shape") cat = "wall";
+          else if (el.querySelector && el.querySelector("#layer-panel")) cat = "layers";
+          else if (el.querySelector && (el.querySelector("#tpl-grid") || el.querySelector("#mode-row"))) cat = "wall";
+          else if (el.querySelector && el.querySelector("#swatches")) cat = "color";
+          el.setAttribute("data-focus-cat", cat);
+        });
+        syncFocusTabs();
+      }
+      function syncFocusTabs() {
+        var bar = $("toolbar");
+        if (bar) bar.setAttribute("data-focus-open", state.focusPanel || "none");
+        document.querySelectorAll("[data-focus-tab-btn]").forEach(function (b) {
+          var on = b.getAttribute("data-focus-tab-btn") === state.focusPanel;
+          b.classList.toggle("selected", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+      }
+      document.querySelectorAll("[data-focus-tab-btn]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var key = b.getAttribute("data-focus-tab-btn");
+          state.focusPanel = (state.focusPanel === key) ? "none" : key;
+          syncFocusTabs();
+        });
+      });
+
       document.querySelectorAll("[data-layout-btn]").forEach(function (b) {
         b.addEventListener("click", function () { applyLayout(b.getAttribute("data-layout-btn"), true); });
       });
@@ -2750,6 +3692,64 @@
       if (railUndoBtn) railUndoBtn.addEventListener("click", function () { $("btn-undo").click(); syncLayoutUI(); });
       if (railRedoBtn) railRedoBtn.addEventListener("click", function () { $("btn-redo").click(); syncLayoutUI(); });
       if (railShakeBtn) railShakeBtn.addEventListener("click", function () { shakeCan(false); });
+
+      /* ---------------- 操作UIの表示／非表示＋パネル折りたたみ ---------------- */
+      function syncUiUI() {
+        var sec = $("screen-draw");
+        if (sec) sec.classList.toggle("ui-hidden", !!state.uiHidden);
+        document.querySelectorAll("[data-ui-toggle]").forEach(function (b) {
+          b.textContent = state.uiHidden ? t("uiShow") : t("uiHide");
+          b.classList.toggle("on", !!state.uiHidden);
+          b.setAttribute("aria-pressed", state.uiHidden ? "true" : "false");
+        });
+      }
+      function setUiHidden(v) {
+        state.uiHidden = !!v;
+        saveCanPrefs();
+        syncUiUI();
+        /* 壁の表示サイズが変わるので全体表示に合わせ直す */
+        if (state.screen === "draw") { requestAnimationFrame(function () { fitZoom(false); }); }
+      }
+      document.querySelectorAll("[data-ui-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () { setUiHidden(!state.uiHidden); });
+      });
+      /* パネルごとの折りたたみ：ツールバーの各グループとレイヤーパネル、
+         壁近くのクイックパレットに開閉ボタンを付ける。状態はブラウザに記憶 */
+      function syncPanelToggles() {
+        document.querySelectorAll(".panel-toggle").forEach(function (b) {
+          var host = b.parentElement;
+          var collapsed = host && host.classList.contains("collapsed");
+          b.textContent = collapsed ? t("panelExpand") : t("panelCollapse");
+          b.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        });
+      }
+      function setupPanelCollapse() {
+        var hosts = [];
+        document.querySelectorAll(".toolbar .tool-group").forEach(function (g) {
+          if (!g.closest(".stencil-panel")) hosts.push(g);
+        });
+        var lp = $("layer-panel"); if (lp) hosts.push(lp);
+        var qp = $("quick-palette"); if (qp) hosts.push(qp);
+        hosts.forEach(function (host, i) {
+          var id = "panel-" + i;
+          host.setAttribute("data-panel-id", id);
+          if (state.panels && state.panels[id]) host.classList.add("collapsed");
+          var label = host.querySelector(".glabel");
+          if (!label) return;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "panel-toggle ghost";
+          btn.addEventListener("click", function () {
+            host.classList.toggle("collapsed");
+            if (!state.panels) state.panels = {};
+            state.panels[id] = host.classList.contains("collapsed");
+            saveCanPrefs();
+            syncPanelToggles();
+          });
+          label.parentNode.insertBefore(btn, label.nextSibling);
+        });
+        syncPanelToggles();
+      }
 
       /* ---------------- 表現（タレ／缶を持つ）ON・OFF ---------------- */
       var canHand = $("can-hand");
@@ -2809,18 +3809,34 @@
 
       /* ---------------- phrase ideas ---------------- */
       function renderPhrases() {
-        var row = $("phrase-row");
-        if (!row) return;
-        row.querySelectorAll(".phrase-chip").forEach(function (c) { c.remove(); });
         var list = (I18N[state.lang] && I18N[state.lang].phrases) || I18N.ja.phrases || [];
-        list.forEach(function (p) {
-          var b = document.createElement("button");
-          b.className = "phrase-chip";
-          b.textContent = p;
-          b.style.cssText = "padding:0.3rem 0.65rem;font-size:0.85rem;";
-          b.addEventListener("click", function () { $("stencil-text").value = p; $("stencil-text").focus(); });
-          row.appendChild(b);
-        });
+        var row = $("phrase-row");
+        if (row) {
+          row.querySelectorAll(".phrase-chip").forEach(function (c) { c.remove(); });
+          list.forEach(function (p) {
+            var b = document.createElement("button");
+            b.className = "phrase-chip";
+            b.textContent = p;
+            b.style.cssText = "padding:0.3rem 0.65rem;font-size:0.85rem;";
+            b.addEventListener("click", function () { $("stencil-text").value = p; var ft = $("focus-text"); if (ft) ft.value = p; $("stencil-text").focus(); });
+            row.appendChild(b);
+          });
+        }
+        /* 配置3のコンテキスト帯のお手本チップも同じ一覧で作る */
+        var frow = $("focus-phrases");
+        if (frow) {
+          frow.innerHTML = "";
+          list.forEach(function (p) {
+            var b = document.createElement("button");
+            b.className = "f-phrase";
+            b.textContent = p;
+            b.addEventListener("click", function () {
+              $("stencil-text").value = p;
+              var ft = $("focus-text"); if (ft) ft.value = p;
+            });
+            frow.appendChild(b);
+          });
+        }
       }
 
       /* ---------------- templates (guide outlines) ---------------- */
@@ -2999,6 +4015,7 @@
           });
           return;
         }
+        if (!paintUrl) { finish(null); return; }
         var img = new Image();
         img.onload = function () {
           var pc = document.createElement("canvas"); pc.width = W; pc.height = H;
@@ -3281,7 +4298,9 @@
             renderGallery(); toast(t("toastDeleted"));
           });
         } else if (act === "png") {
-          compositeFor(w.wall, w.paint || w.thumb, 1, function (c) {
+          /* サムネイルは壁込み・縮小済みなので、paint の代わりに使うと
+             壁が二重に描かれたぼやけた画像になる。レイヤー形式は layerData 側で合成する */
+          compositeFor(w.wall, w.paint || "", 1, function (c) {
             if (!c) { toast(t("toastOpenFail")); return; }
             download(c.toDataURL("image/png"), fileNameBase(w.title) + ".png");
             toast(t("toastPng"));
@@ -3469,26 +4488,56 @@
       try { savedTheme = localStorage.getItem(LS_THEME) || "light"; } catch (e) {}
       var savedLayout = "standard";
       try { savedLayout = localStorage.getItem(LS_LAYOUT) || "standard"; } catch (e) {}
+      var savedDevice = null;
+      try { savedDevice = localStorage.getItem(LS_DEVICE) || null; } catch (e) {}
+      /* 完全な新規ユーザーか（端末・配置・デザインの保存値がどれもない）。
+         既存ユーザーには初回の端末質問を出さない。applyTheme/applyLayoutが
+         保存値を書き込む前に判定する。 */
+      var isBrandNew = false;
+      try { isBrandNew = !localStorage.getItem(LS_DEVICE) && !localStorage.getItem(LS_LAYOUT) && !localStorage.getItem(LS_THEME); } catch (e) {}
+      if (savedDevice === "phone" || savedDevice === "pc") state.device = savedDevice;
       try {
         var savedFx = JSON.parse(localStorage.getItem(LS_FX) || "null");
         if (savedFx) {
           state.fx.drip = savedFx.drip !== false; state.fx.can = savedFx.can !== false;
           state.autoRefill = savedFx.autoRefill === true;
+          state.uiHidden = savedFx.uiHidden === true;
+          if (savedFx.panels && typeof savedFx.panels === "object") state.panels = savedFx.panels;
           if (typeof savedFx.density === "number" && savedFx.density >= 0.5 && savedFx.density <= 1.5) state.density = savedFx.density;
           if (typeof savedFx.dripRate === "number" && savedFx.dripRate >= 0 && savedFx.dripRate <= 2) state.dripRate = savedFx.dripRate;
+          state.se = savedFx.se !== false;
+          if (typeof savedFx.seVol === "number" && savedFx.seVol >= 0 && savedFx.seVol <= 100) state.seVol = savedFx.seVol;
+          state.vibe = savedFx.vibe === true;
+          state.lite = savedFx.lite === true;
+          state.clearConfirm = savedFx.clearConfirm !== false;
         }
       } catch (e) {}
       applyTheme(savedTheme === "classic" ? "classic" : "light", false);
-      applyLayout(savedLayout === "illust" ? "illust" : "standard", false);
+      applyLayout((savedLayout === "illust" || savedLayout === "focus" || savedLayout === "phone") ? savedLayout : "standard", false);
+      setupPanelCollapse();
+      setupNumInputs();
+      syncUiUI();
       drawWall("concrete");
       setFuel(FUEL_MAX);
       syncCanUI();
+      syncSoundUI();
       syncLayerUI();
       syncGlitterUI();
       syncUndoBtns();
       updateCounts();
       applyTransform();
       applyLang(I18N[savedLang] ? savedLang : "ja", false);
+      setupPhoneTabs();
+      setupFocusPanels();
+      buildFocusBar();
+      linkFocusPair("size-slider", "focus-size");
+      linkFocusPair("stencil-size", "focus-text-size");
+      linkFocusPair("shape-size", "focus-shape-size");
+      syncFocusBar();
+      syncDeviceUI();
+      /* 初回だけ、タイトル画面で端末を聞く（注意モーダルはメニューへ
+         進むときに別に出るので、順番に表示され重ならない） */
+      if (isBrandNew) { openModal("modal-device"); }
     </script>
   </body>
 </html>
