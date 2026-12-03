@@ -771,9 +771,18 @@
       #screen-draw.ui-hidden .phone-wide-hint,
       #screen-draw.ui-hidden .caution-banner { display: none !important; }
       #screen-draw.ui-hidden #stage-wrap { height: min(80vh, 720px); }
+      /* 配置2は「レール／壁／右パネル」の3列グリッド。レールとパネルを
+         display:none にすると、グリッドの自動配置で壁（.draw-main）が
+         1列目の細いレール列（78px／860px以下では60px）に落ちてしまい、
+         壁が細い帯状に潰れて見えなくなる。隠したときはグリッドを
+         1列に畳み、壁が全幅＋広い高さを使えるようにする。 */
+      :root[data-layout="illust"] #screen-draw.ui-hidden .draw-workspace { grid-template-columns: minmax(0, 1fr); }
+      :root[data-layout="illust"] #screen-draw.ui-hidden .draw-main { grid-column: 1 / -1; min-width: 0; }
+      :root[data-layout="illust"] #screen-draw.ui-hidden #stage-wrap { height: min(84vh, 780px); }
       .ui-show-btn {
-        position: fixed; right: 1rem; bottom: 1rem; z-index: 45; display: none;
+        position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 45; display: none;
         box-shadow: var(--shadow); border-radius: 999px; padding: 0.65rem 1.2rem;
+        min-height: 2.75rem; font-size: 1rem;
       }
       #screen-draw.ui-hidden .ui-show-btn { display: block; }
       /* ---------- パネルごとの折りたたみ ---------- */
